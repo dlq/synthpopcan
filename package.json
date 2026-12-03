@@ -23,8 +23,11 @@
   },
   "overrides": {
     "test-exclude": {
-      "glob": "^14.0.3",
-      "minimatch": "^11.0.3"
+      "glob": "^14.0.7",
+      "minimatch": "^11.0.10"
+    },
+    "foreground-child": {
+      "cross-spawn": "^7.1.2"
     }
   }
 }

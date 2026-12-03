@@ -60,12 +60,15 @@ columnar readers. Ordinary installations keep the reference paths; the clean
 wheel smoke checks that these dependencies remain optional. CI exercises the
 extra in the Python 3.11–3.15 jobs.
 
-The coverage tool's `test-exclude` dependencies currently use scoped npm
-`overrides` for patched `glob` and `minimatch` versions. These address
-[glob cancellation](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) and
-[minimatch pattern amplification](https://github.com/advisories/GHSA-g3hv-75wg-m249).
-Remove the overrides once upstream dependency ranges admit patched versions;
-verify that coverage file selection and metrics remain unchanged.
+The coverage tooling uses scoped npm `overrides` for patched `glob`,
+`minimatch`, and `cross-spawn` versions. These address recent advisories for
+[glob ignore patterns](https://github.com/advisories/GHSA-qxr8-q827-836c),
+[minimatch pattern handling](https://github.com/advisories/GHSA-cf2h-pxjq-68xw),
+[minimatch escaping](https://github.com/advisories/GHSA-c859-jr93-m5j4), and
+[cross-spawn on Windows](https://github.com/advisories/GHSA-ghv9-86vm-4v8m).
+Remove the overrides once upstream dependency ranges and lockfile updates
+provide patched versions; verify coverage file selection and metrics remain
+unchanged.
 
 Run the full local check suite with:
 
