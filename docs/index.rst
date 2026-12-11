@@ -166,6 +166,7 @@ beginner generation workflows.
    records/core-web-localization-baseline-2026-11-21
    records/web-dynamic-message-review-2026-11-22
    records/bilingual-profile-source-review-2026-11-21
+   records/mother-tongue-source-review-2026-11-22
    records/archive-transition-review-2026-11-14
    records/typing-ratchet-2026-11-14
    web-localization-contract

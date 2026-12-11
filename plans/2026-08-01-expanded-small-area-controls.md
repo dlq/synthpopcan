@@ -4,7 +4,8 @@ Status: active maintenance; `1.1.0` broad and `1.2.0` conditional controls relea
 Created: 2026-08-01\
 Last updated: 2026-11-21\
 Target: preserve released packs; evaluate evidence-qualified later control families\
-Next action: review bilingual Profile input evidence and select a forecast `1.3.0` family for source and universe review\
+Next action: investigate directly sourced private-household mother-tongue
+controls and verify the candidate PUMF crosswalk before building a pack\
 Roadmap: [PLANS.md](../PLANS.md) | [Plan index](README.md)
 
 Release sequencing and confidence are defined in the
@@ -1337,6 +1338,15 @@ Acceptance:
 Screen the 2016 and 2021 Census Profile—and another public source only when its
 authority, licence, vintage, geography, and maintenance case are documented—for
 the extended tree-field families.
+
+The [2016 and 2021 mother-tongue source review](../docs/records/mother-tongue-source-review-2026-11-22.md)
+identifies an excluding-institutional versus private-household universe
+mismatch in the tract Profile. It records broad characteristic IDs, overlapping
+language components, the 2021 classification change, and suppression and
+rounding boundaries. The directly sourced private-household candidates do not
+yet establish a suitable tract, DA or ADA pack. Verify alternative source
+coverage and model coding before implementation; do not silently scale the
+Profile to private-household totals.
 
 Priority screens include:
 
