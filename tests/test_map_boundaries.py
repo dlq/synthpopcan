@@ -280,6 +280,24 @@ def test_filter_boundaries_geojson_uses_compact_streaming_path(
     assert report["source_features"] == 3
 
 
+def test_deleted_records_are_skipped_and_missing_selected_geometry_is_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from types import SimpleNamespace
+
+    shapefile = pytest.importorskip("shapefile")
+    path = _write_fake_shapefile(tmp_path, "4620001.00")
+    rows = [
+        SimpleNamespace(record=None, shape=None),
+        SimpleNamespace(record=["4620001.00"], shape=None),
+    ]
+    monkeypatch.setattr(shapefile.Reader, "iterShapeRecords", lambda self: iter(rows))
+    out = tmp_path / "out.geojson"
+    with pytest.raises(ValueError, match="Missing geometry for CTUID=4620001"):
+        prepare_boundaries_geojson(path, "CTUID", out)
+    assert not out.exists()
+
+
 def test_prepare_boundaries_geojson_writes_geojson(tmp_path: Path) -> None:
     pytest.importorskip("shapefile")
     import json as _json

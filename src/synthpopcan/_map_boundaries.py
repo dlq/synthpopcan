@@ -97,11 +97,19 @@ def _read_shapefile_geojson(
         property_indices = _shapefile_property_indices(field_names, property_fields)
 
         for sr in sf.iterShapeRecords():  # type: ignore[attr-defined]
-            geo_id = str(sr.record[id_idx]).strip()
+            record = sr.record
+            if record is None:  # pyshp 3.2 preserves deleted DBF rows as None.
+                continue
+            geo_id = str(record[id_idx]).strip()
             if keep_ids is not None and geo_id not in keep_ids:
                 continue
 
             shape = sr.shape
+            if shape is None:
+                raise ValueError(
+                    f"Missing geometry for {id_field}={geo_id} in {shp_path}. "
+                    "Check that the .shp and .dbf files are from the same download."
+                )
             pts = np.array(shape.points, dtype=np.float64)
             if len(pts) == 0:
                 continue
@@ -134,9 +142,9 @@ def _read_shapefile_geojson(
             geom_type = "MultiPolygon" if len(polygons) > 1 else "Polygon"
             coords = polygons if geom_type == "MultiPolygon" else polygons[0]
 
-            properties = {"geo_id": geo_id}
+            properties: dict[str, Any] = {"geo_id": geo_id}
             for name, index in property_indices.items():
-                value = sr.record[index]
+                value = record[index]
                 properties[name] = value.strip() if isinstance(value, str) else value
             feature = {
                 "type": "Feature",
