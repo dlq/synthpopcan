@@ -72,6 +72,30 @@ def _shapefile_property_indices(
     return indices
 
 
+def _shapefile_properties(
+    geo_id: str, record: Sequence[object], indices: Mapping[str, int]
+) -> dict[str, object]:
+    properties: dict[str, object] = {"geo_id": geo_id}
+    for name, index in indices.items():
+        value = record[index]
+        properties[name] = value.strip() if isinstance(value, str) else value
+    return properties
+
+
+def _shapefile_rings(
+    lons: np.ndarray, lats: np.ndarray, offsets: Sequence[int], coord_precision: int
+) -> list[list[list[float]]]:
+    parts = list(offsets) + [len(lons)]
+    rings: list[list[list[float]]] = []
+    for i in range(len(offsets)):
+        lo, hi = parts[i], parts[i + 1]
+        ring = _simplify_ring(lons[lo:hi], lats[lo:hi], coord_precision)
+        if ring:
+            rings.append(ring)
+
+    return rings
+
+
 def _read_shapefile_geojson(
     shp_path: Path,
     id_field: str,
@@ -121,14 +145,7 @@ def _read_shapefile_geojson(
             bbox[2] = max(bbox[2], float(lons.max()))
             bbox[3] = max(bbox[3], float(lats.max()))
 
-            parts = list(shape.parts) + [len(pts)]
-            rings: list[list[list[float]]] = []
-            for i in range(len(shape.parts)):
-                lo, hi = parts[i], parts[i + 1]
-                ring = _simplify_ring(lons[lo:hi], lats[lo:hi], coord_precision)
-                if ring:
-                    rings.append(ring)
-
+            rings = _shapefile_rings(lons, lats, shape.parts, coord_precision)
             if not rings:
                 continue
 
@@ -142,13 +159,9 @@ def _read_shapefile_geojson(
             geom_type = "MultiPolygon" if len(polygons) > 1 else "Polygon"
             coords = polygons if geom_type == "MultiPolygon" else polygons[0]
 
-            properties: dict[str, Any] = {"geo_id": geo_id}
-            for name, index in property_indices.items():
-                value = record[index]
-                properties[name] = value.strip() if isinstance(value, str) else value
             feature = {
                 "type": "Feature",
-                "properties": properties,
+                "properties": _shapefile_properties(geo_id, record, property_indices),
                 "geometry": {"type": geom_type, "coordinates": coords},
             }
             if feature_sink is None:
