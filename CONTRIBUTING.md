@@ -206,19 +206,39 @@ one responsibility layer:
   Click, Rich, FastAPI, browser state, or run-service adapters;
 - runtime modules such as `assurance`, `jobs`, and `runs` own durable execution
   and evidence effects behind the adapters;
+- infrastructure provides the shared HTTP transport (`_http`);
 - contract modules own version, interface, licensing, Census Profile, and
   persisted-schema interpretation; and
 - domain modules such as `ipf`, `controls`, `tree`, `microdata`, `validation`,
   `small_area_synthesis`, `control_suggestions`, `statcan`, `geodata`, and `map_render`
   own research rules and algorithms without importing UI or workflow adapters.
 
-Adapters may depend inward on workflows, runtime services, contracts, and
-domain modules as their use case requires. Dependencies must not point back
-outward: workflows remain independent of UI and runtime adapters, domain code
-remains independent of the application façades, and feature CLI modules do not
-import sibling feature adapters. The architecture checks in
-`tests/test_architecture.py` classify every package module and enforce these
-rules as part of the normal `uv run pytest` gate.
+Register every new Python module in `MODULE_LAYERS` in
+[`tests/test_architecture.py`](tests/test_architecture.py). Its `ALLOWED` matrix
+defines direct dependencies. The checks also follow indirect paths to UI
+adapters and resolve relative imports, including imports inside functions.
+CLI features can use shared helpers but cannot import sibling features.
+
+The dependency review classified `_runtime_schemas` as a shared contract.
+Two contract modules use domain code for linked-file validation and geography
+identity. Only `_interface` may inspect the package root and CLI for compatibility
+checks. These exceptions are limited to named imports.
+
+The import-time graph must remain acyclic. The full static graph also includes
+function-local and type-only imports. Four groups have existing cycles involving
+conditional packs, Numba fitting, Polars map statistics and prepared calibration.
+The tests record each participating edge. Remove obsolete entries as cycles
+are broken. Review any proposed addition before changing the baseline.
+Computed Python imports still require manual review.
+
+Register browser modules in [the web architecture test](tests/web/architecture.test.mjs).
+The entry point composes features. Features may use views, transport and shared
+helpers, while views and transport stay independent. Acorn parses imports,
+re-exports and literal dynamic imports without running browser code. Computed
+imports, unknown modules and cycles fail the check.
+
+Run the focused checks with `uv run pytest tests/test_architecture.py` and
+`node --test tests/web/architecture.test.mjs`. Both run in the normal suites.
 
 ## Architecture Decisions
 
