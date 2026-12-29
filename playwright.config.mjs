@@ -19,7 +19,7 @@ export default defineConfig({
   },
   webServer: {
     command:
-      `UV_CACHE_DIR=/tmp/synthpopcan-uv-cache uv run synthpopcan serve --host 127.0.0.1 --port ${port} --no-open --workspace ${workspace}`,
+      `UV_CACHE_DIR=/tmp/synthpopcan-uv-cache uv run --locked --no-dev synthpopcan serve --host 127.0.0.1 --port ${port} --no-open --workspace ${workspace}`,
     url: baseURL,
     reuseExistingServer: false,
   },

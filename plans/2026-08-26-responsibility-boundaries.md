@@ -2,10 +2,10 @@
 
 Status: active maintenance\
 Created: 2026-08-26\
-Last updated: 2026-11-04\
+Last updated: 2026-12-29\
 Target: initial bounded tranche in `1.2.0`, then an ongoing `1.x` ratchet\
-Next action: maintain the supported-symbol documentation ratchet and revisit
-the deferred archive extraction as a separately reviewed change\
+Next action: verify the lean test environments in hosted CI and maintain the
+supported-symbol documentation ratchet. Archive extraction remains deferred.\
 Roadmap: [PLANS.md](../PLANS.md) | [Plan index](README.md) |
 [Release train](2026-08-19-post-1-0-release-train.md)
 
@@ -218,18 +218,17 @@ owned by successor plans.
 
 ## Dependency Rationalization Follow-up
 
-Requested 2026-11-02; queued for after the current performance work, with no
-release assigned. Review all direct dependencies and their transitive trees,
-including core runtime, optional features, model authoring, profiling, testing,
-documentation, and build tooling. SciPy remains optional in the consolidated
-`performance` extra, which now covers linear-feasibility support as well as
-Numba's BLAS interface and adds Numba/llvmlite and Polars; include their measured gains, compile/startup costs and bounded-reader
-memory tradeoffs in the same inventory.
+The [2026-12-29 inventory](../docs/records/dependency-review-2026-12-29.md)
+includes the runtime, both extras, development and build tooling, and the
+browser toolchain. The matched trials support keeping SciPy, Numba and Polars
+in `performance` and keeping model authoring in `model-build`. The first
+changes defer pandas and server imports and reduce installations in the
+Python and web jobs. Verify the hosted matrix before closing `DEP-02`.
 
 | ID | Status | Depends on | Deliverable | Acceptance |
 | --- | --- | --- | --- | --- |
-| `DEP-01` | `blocked` | Current performance work complete; later scheduling | Full dependency inventory and keep, remove, replace, or reclassify recommendations | Every direct dependency has concrete callsites and supported features, transitive costs, licensing and maintenance implications, measured installation/startup/runtime costs where material, alternatives, and a justified core/extra/development classification. Measure SciPy's calibration benefit with and without support augmentation using the same candidate pool, targets, and seeds; compare feasibility, fractional and integer residuals, runtime, and memory. |
-| `DEP-02` | `blocked` | `DEP-01` reviewed decisions | Independently reviewable dependency simplifications | Each change preserves supported workflows, numerical and statistical acceptance evidence, Python compatibility, licensing, and machine contracts. Core and affected optional installations pass clean-environment smoke tests; lockfile, packaging, CI, and documentation agree. |
+| `DEP-01` | `done` | Current performance work complete | Full dependency inventory and keep, remove, replace, or reclassify recommendations | Every direct dependency has concrete callsites and supported features, transitive costs, licensing and maintenance implications, measured installation/startup/runtime costs where material, alternatives, and a justified core/extra/development classification. Measure SciPy's calibration benefit with and without support augmentation using the same candidate pool, targets, and seeds. Compare feasibility, fractional and integer residuals, runtime, and memory. |
+| `DEP-02` | `in progress` | `DEP-01` reviewed decisions | Independently reviewable dependency simplifications | Each change preserves supported workflows, numerical and statistical acceptance evidence, Python compatibility, licensing, and machine contracts. Core and affected optional installations pass clean-environment smoke tests. Lockfile, packaging, CI, and documentation agree. |
 
 Do not treat the presence of a dependency, or a possible standard-library
 replacement, as sufficient evidence for keeping or removing it. Record the

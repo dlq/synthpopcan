@@ -148,6 +148,11 @@ numeric values use the reference readers, preserving diagnostics, missing-value
 rules and rounding. An unavailable compiler or compatible BLAS interface uses
 NumPy. The extra does not change targets, iteration limits or tolerances.
 
+The [dependency review](records/dependency-review-2026-12-29.md) compares
+install sizes, startup costs and measured gains for each extra. In the
+Montréal sample, adding support helped more tracts converge, while the
+largest error after assigning whole households varied by seed.
+
 For notebook work, install SynthPopCan into the same Python environment that
 [Jupyter](https://jupyter.org/) uses. A minimal notebook smoke test is:
 

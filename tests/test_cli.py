@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import csv
 import json
+import subprocess
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -26,6 +28,26 @@ from synthpopcan.linked_schema import write_linked_population_contract
 def test_cli_smoke(capsys) -> None:
     assert main([]) == 0
     assert "Choose a Workflow" in capsys.readouterr().out
+
+
+def test_cli_help_defers_dataframes_and_server() -> None:
+    # The test runner itself may have imported these modules during collection.
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            """import sys
+from synthpopcan.cli import cli
+cli.main(args=["--help"], prog_name="synthpopcan", standalone_mode=False)
+loaded = {"pandas", "fastapi", "uvicorn"}.intersection(sys.modules)
+assert not loaded, loaded
+""",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert "Usage: synthpopcan" in result.stdout
 
 
 def test_cli_command_tree_is_coherent() -> None:

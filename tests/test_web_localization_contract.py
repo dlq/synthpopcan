@@ -88,6 +88,12 @@ def test_review_csv_exports_every_draft_without_claiming_coverage(
     with worksheet.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
     assert [row["message_id"] for row in rows] == json.loads(report)["draft_ids"]
+    assert all(row["fr-CA"].strip() for row in rows)
+    assert all(
+        row["source_references"]
+        and "No literal reference" not in row["source_references"]
+        for row in rows
+    )
     assert {row["revision"] for row in rows} == {catalogues["en-CA"]["revision"]}
     fields = ("decision", "suggested_fr-CA", "notes", "reviewer", "reviewed_on")
     assert all(row[field] == "" for row in rows for field in fields)

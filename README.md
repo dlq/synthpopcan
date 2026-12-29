@@ -79,15 +79,15 @@ Version `1.2.1` preserves the stable, explicitly bounded interface established b
 freezes the documented CLI, curated Python API, callable signatures, and
 supported persisted schemas while permitting additive extension. The 1.2
 release line adds conditional person controls for marital status, education, labour-force
-status, and work activity, plus an early web localization foundation. The French
-catalogue is a draft and most of the interface remains English. It retains
-24 reviewed 2016/2021 small-area control packs: eight stable core packs,
+status, and work activity, plus an early web localization foundation.
+Version `1.2.1` retains 24 reviewed 2016/2021 small-area control packs,
+including eight stable core packs,
 eight expanded-housing packs, and eight broad packs that can apply nine
 household and five person margins together with explicit runtime invariants.
 That bounded evidence is not a universal representativeness, privacy, or
 fitness claim.
 
-It also includes a complete
+The release also includes a complete
 [2016/2021 field-eligibility inventory](https://synthpopcan.readthedocs.io/en/latest/field-eligibility.html), a
 [bilingual Quebec 2021 case study](https://synthpopcan.readthedocs.io/en/latest/case-study-quebec-2021.html),
 dated preservation and software-management records, and an accepted
@@ -96,6 +96,10 @@ concepts now point to verified, non-overwriting versions with embedded scoped
 licensing and preserved source provenance. The release boundary and post-1.0
 research tracks are recorded in
 [PLANS.md](https://github.com/dlq/synthpopcan/blob/main/PLANS.md).
+
+The development version extends the Canadian French web preview to IPF,
+model generation, small-area workflows and run history. Human review of
+the draft translations is pending. The CLI remains in English.
 
 Detailed documentation is published at
 <https://synthpopcan.readthedocs.io/>. The source files live under

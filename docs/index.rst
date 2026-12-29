@@ -165,6 +165,11 @@ beginner generation workflows.
    records/localization-role-review-2026-11-14
    records/core-web-localization-baseline-2026-11-21
    records/web-dynamic-message-review-2026-11-22
+   records/web-french-audit-2026-12-29
+   records/dependency-review-2026-12-29
+   records/optional-performance-2026-12-29
+   records/scipy-support-2026-12-29
+   records/dependency-tooling-2026-12-29
    records/bilingual-profile-source-review-2026-11-21
    records/mother-tongue-source-review-2026-11-22
    records/municipal-validation-2026-12-29

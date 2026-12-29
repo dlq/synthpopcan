@@ -63,17 +63,21 @@ synthpopcan = "synthpopcan.cli:cli"
 
 [dependency-groups]
 profiling = ["scalene>=2.2"]
+test = [
+  "httpx>=0.28.1",
+  "pytest>=8.0",
+  "pytest-cov>=7.1.0",
+  # The complexity guard tests run Ruff on independent fixtures.
+  "ruff>=0.16.1",
+  "scikit-learn>=1.9.0",
+]
 dev = [
   "cffconvert>=2.0.0",
   # Keep the isolated build backend in the locked release environment too.
   "hatchling==1.33.0",
-  "httpx>=0.28.1",
   "pre-commit>=4.0",
   "pyright>=1.1",
-  "pytest>=8.0",
-  "pytest-cov>=7.1.0",
-  "ruff>=0.16.1",
-  "scikit-learn>=1.9.0",
+  { include-group = "test" },
 ]
 docs = [
     "docutils>=0.23.1",

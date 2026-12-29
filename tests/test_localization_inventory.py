@@ -275,12 +275,21 @@ def test_javascript_module_reviews_are_bound_to_exact_source_hashes():
     )
     model = ROOT / "src/synthpopcan/web/run-workbench-model.mjs"
     model_digest = hashlib.sha256(model.read_bytes()).hexdigest()
-    assert module.reviewed_module_role(model.name, model_digest, 258, '"model"') == (
+    assert module.reviewed_module_role(model.name, model_digest, 178, '"Recorded"') == (
+        "web-presentation-candidate"
+    )
+    assert (
+        module.reviewed_module_role(
+            model.name, model_digest, 178, '"web.modelui.recorded"'
+        )
+        == "machine-data-or-protocol-preserve"
+    )
+    assert module.reviewed_module_role(model.name, model_digest, 274, '"model"') == (
         "machine-data-or-protocol-preserve"
     )
     assert (
         module.reviewed_module_role(
-            model.name, model_digest, 258, '"Generate from a prepared model"'
+            model.name, model_digest, 274, '"Generate from a prepared model"'
         )
         == "web-presentation-candidate"
     )
@@ -288,17 +297,17 @@ def test_javascript_module_reviews_are_bound_to_exact_source_hashes():
     workbench_digest = hashlib.sha256(workbench.read_bytes()).hexdigest()
     assert (
         module.reviewed_module_role(
-            workbench.name, workbench_digest, 287, '"uploading"'
+            workbench.name, workbench_digest, 291, '"uploading"'
         )
         == "machine-data-or-protocol-preserve"
     )
     assert (
-        module.reviewed_module_role(workbench.name, workbench_digest, 274, '"success"')
+        module.reviewed_module_role(workbench.name, workbench_digest, 278, '"success"')
         == "machine-data-or-protocol-preserve"
     )
     assert (
         module.reviewed_module_role(
-            workbench.name, workbench_digest, 274, '"Demo files are ready to upload."'
+            workbench.name, workbench_digest, 278, '"Demo files are ready to upload."'
         )
         == "web-presentation-candidate"
     )
@@ -306,12 +315,12 @@ def test_javascript_module_reviews_are_bound_to_exact_source_hashes():
         module.reviewed_module_role(
             workbench.name,
             workbench_digest,
-            372,
+            375,
             '"Checking package provenance, privacy, and output scale…"',
         )
         == "web-presentation-candidate"
     )
-    assert module.reviewed_module_role(workbench.name, workbench_digest, 373, '""') == (
+    assert module.reviewed_module_role(workbench.name, workbench_digest, 376, '""') == (
         "machine-data-or-protocol-preserve"
     )
 

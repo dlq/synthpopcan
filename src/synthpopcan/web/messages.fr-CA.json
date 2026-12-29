@@ -1,7 +1,7 @@
 {
   "schema_version": "synthpopcan-web-messages-v1",
   "locale": "fr-CA",
-  "revision": "small-area-preview-1",
+  "revision": "core-review-1",
   "messages": {
     "web.language.label": {
       "kind": "text",
@@ -16,7 +16,7 @@
     "web.language.coverage": {
       "kind": "text",
       "parameters": {},
-      "value": "Aperçu linguistique : la majeure partie du contenu demeure en anglais.",
+      "value": "Version française provisoire. Certains éléments restent en anglais.",
       "provenance": {
         "kind": "project",
         "source_id": "web.language.coverage",
@@ -146,7 +146,7 @@
     "web.shell.smallareadescription": {
       "kind": "text",
       "parameters": {},
-      "value": "Générez des candidats liés et calibrez-les dans une exécution Python persistante.",
+      "value": "Générez des ménages candidats et les personnes qui les composent, puis effectuez le calage en une seule exécution Python enregistrée.",
       "provenance": {
         "kind": "project",
         "source_id": "web.shell.smallareadescription",
@@ -246,7 +246,7 @@
     "web.status.failed": {
       "kind": "text",
       "parameters": {},
-      "value": "Échouée",
+      "value": "Échec",
       "provenance": {
         "kind": "project",
         "source_id": "web.status.failed",
@@ -306,7 +306,7 @@
     "web.ipfui.m003": {
       "kind": "text",
       "parameters": {},
-      "value": "Ajustez des poids compacts à partir des enregistrements initiaux et des contrôles normalisés.",
+      "value": "Ajustez les poids des enregistrements initiaux selon les contrôles normalisés. Les résultats sont enregistrés en format compact.",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m003",
@@ -316,7 +316,7 @@
     "web.ipfui.m004": {
       "kind": "text",
       "parameters": {},
-      "value": "1. Entrées",
+      "value": "1. Données d’entrée",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m004",
@@ -336,7 +336,7 @@
     "web.ipfui.m006": {
       "kind": "text",
       "parameters": {},
-      "value": "3. Vérification",
+      "value": "3. Vérification préalable",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m006",
@@ -386,7 +386,7 @@
     "web.ipfui.m011": {
       "kind": "text",
       "parameters": {},
-      "value": "Utiliser les fichiers de démonstration âge-sexe",
+      "value": "Utiliser les fichiers de démonstration sur l’âge et le sexe",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m011",
@@ -416,7 +416,7 @@
     "web.ipfui.m014": {
       "kind": "text",
       "parameters": {},
-      "value": "CSV des marges ou contrôles normalisés",
+      "value": "CSV des marges de contrôle normalisées",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m014",
@@ -456,7 +456,7 @@
     "web.ipfui.m018": {
       "kind": "text",
       "parameters": {},
-      "value": "Les poids ajustés compacts constituent le résultat enregistré. L’expansion demeure une étape distincte et explicite.",
+      "value": "Les poids ajustés sont enregistrés en format compact. Vous devez lancer l’expansion séparément si vous en avez besoin.",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m018",
@@ -476,7 +476,7 @@
     "web.ipfui.m020": {
       "kind": "text",
       "parameters": {},
-      "value": "Poids ajustés compacts — une ligne par profil initial.",
+      "value": "Poids ajustés en format compact — une ligne par profil initial.",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m020",
@@ -496,7 +496,7 @@
     "web.ipfui.m022": {
       "kind": "text",
       "parameters": {},
-      "value": "Colonne de poids",
+      "value": "Colonne des poids",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m022",
@@ -526,7 +526,7 @@
     "web.ipfui.m025": {
       "kind": "text",
       "parameters": {},
-      "value": "Conserver un résultat lorsque l’IPF atteint la limite d’itérations",
+      "value": "Conserver le résultat si l’ajustement IPF atteint la limite d’itérations",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m025",
@@ -546,7 +546,7 @@
     "web.ipfui.m027": {
       "kind": "text",
       "parameters": {},
-      "value": "Vérifier les entrées",
+      "value": "Vérifier les données d’entrée",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m027",
@@ -566,7 +566,7 @@
     "web.ipfui.m029": {
       "kind": "text",
       "parameters": {},
-      "value": "Avant de commencer, examinez les enregistrements lus, les marges de contrôle, le résultat attendu et la capacité de l’espace de travail.",
+      "value": "Avant de démarrer, vérifiez les enregistrements lus, les marges de contrôle, le résultat attendu et l’espace disque disponible.",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m029",
@@ -606,7 +606,7 @@
     "web.ipfui.m033": {
       "kind": "text",
       "parameters": {},
-      "value": "Le travail se poursuit dans un processus local isolé. Vous pouvez actualiser la page et reprendre depuis la liste des exécutions.",
+      "value": "Le calcul se poursuit dans un processus local isolé. Si vous actualisez la page, vous pouvez retrouver l’exécution dans la liste « Exécutions ».",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m033",
@@ -626,7 +626,7 @@
     "web.ipfui.m035": {
       "kind": "text",
       "parameters": {},
-      "value": "Recommencer à partir des entrées enregistrées",
+      "value": "Redémarrer à partir des données d’entrée enregistrées",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m035",
@@ -676,7 +676,7 @@
     "web.ipfui.m040": {
       "kind": "text",
       "parameters": {},
-      "value": "Reproduire en ligne de commande",
+      "value": "Reproduire l’exécution en ligne de commande",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m040",
@@ -696,7 +696,7 @@
     "web.ipfui.m042": {
       "kind": "text",
       "parameters": {},
-      "value": "Les fichiers ont changé. Téléversez la paire actuelle pour continuer.",
+      "value": "Les fichiers ont changé. Téléversez les deux fichiers sélectionnés pour continuer.",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m042",
@@ -716,7 +716,7 @@
     "web.ipfui.m044": {
       "kind": "text",
       "parameters": {},
-      "value": "Les entrées ont été téléversées et leurs empreintes calculées.",
+      "value": "Les fichiers ont été téléversés et leurs empreintes numériques ont été calculées.",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m044",
@@ -726,7 +726,7 @@
     "web.ipfui.m045": {
       "kind": "text",
       "parameters": {},
-      "value": "Les entrées ont changé. Vérifiez de nouveau les paramètres actuels.",
+      "value": "Les données d’entrée ont changé. Vérifiez de nouveau les paramètres actuels.",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m045",
@@ -736,7 +736,7 @@
     "web.ipfui.m046": {
       "kind": "text",
       "parameters": {},
-      "value": "Vérification de la structure des entrées et de la capacité de l’espace de travail…",
+      "value": "Vérification de la structure des données d’entrée et de l’espace disque disponible…",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m046",
@@ -756,7 +756,7 @@
     "web.ipfui.m048": {
       "kind": "text",
       "parameters": {},
-      "value": "La vérification a détecté un problème de capacité de l’espace de travail.",
+      "value": "La vérification préalable indique que l’espace disque disponible est insuffisant.",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m048",
@@ -776,7 +776,7 @@
     "web.ipfui.m050": {
       "kind": "text",
       "parameters": {},
-      "value": "Exécution en attente. Vous pouvez actualiser cette page.",
+      "value": "Exécution en attente. Vous pouvez actualiser cette page sans interrompre l’exécution.",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m050",
@@ -796,7 +796,7 @@
     "web.ipfui.m052": {
       "kind": "text",
       "parameters": {},
-      "value": "Reconnexion à l’exécution enregistrée.",
+      "value": "Suivi de l’exécution enregistrée rétabli.",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m052",
@@ -846,7 +846,7 @@
     "web.ipfui.m057": {
       "kind": "text",
       "parameters": {},
-      "value": "Lignes de résultats compacts",
+      "value": "Nombre de lignes du fichier compact",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m057",
@@ -856,7 +856,7 @@
     "web.ipfui.m058": {
       "kind": "text",
       "parameters": {},
-      "value": "Population totale ajustée",
+      "value": "Population totale prévue après ajustement",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.m058",
@@ -966,7 +966,7 @@
     "web.ipfui.optional": {
       "kind": "text",
       "parameters": {},
-      "value": "Facultatif",
+      "value": "Nom de colonne (facultatif)",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipfui.optional",
@@ -1008,7 +1008,7 @@
     "web.ipf.writing": {
       "kind": "text",
       "parameters": {},
-      "value": "Enregistrement des poids ajustés compacts",
+      "value": "Enregistrement des poids ajustés en format compact",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipf.writing",
@@ -1030,7 +1030,7 @@
       "parameters": {
         "dimension": "text"
       },
-      "value": "La colonne initiale pour la dimension {dimension} est absente. Ajoutez-la aux données initiales ou choisissez des contrôles compatibles.",
+      "value": "La colonne de la dimension {dimension} manque dans les données initiales. Ajoutez-la ou choisissez des contrôles compatibles.",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipf.diagnostic.column",
@@ -1043,7 +1043,7 @@
         "dimension": "text",
         "categories": "text"
       },
-      "value": "Dimension {dimension} : catégories de contrôle absentes : {categories}. Ajoutez des enregistrements initiaux correspondants ou modifiez les contrôles.",
+      "value": "Dimension {dimension} — catégories de contrôle absentes des données initiales : {categories}. Ajoutez les enregistrements initiaux correspondants ou modifiez les contrôles.",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipf.diagnostic.missing",
@@ -1056,7 +1056,7 @@
         "dimension": "text",
         "categories": "text"
       },
-      "value": "Dimension {dimension} : catégories initiales inutilisées : {categories}. Vérifiez les libellés des catégories et les contrôles.",
+      "value": "Dimension {dimension} — catégories des données initiales absentes des contrôles : {categories}. Vérifiez les libellés des catégories et les contrôles.",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipf.diagnostic.unused",
@@ -1069,7 +1069,7 @@
         "margin": "text",
         "categories": "text"
       },
-      "value": "La marge de contrôle {margin} ne possède aucun enregistrement initial correspondant à {categories}. Ajoutez-en un ou modifiez ce contrôle.",
+      "value": "Pour la marge de contrôle {margin}, il n’y a aucun enregistrement initial correspondant à {categories}. Ajoutez-en un ou modifiez ce contrôle.",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipf.diagnostic.cell",
@@ -1081,7 +1081,7 @@
       "parameters": {
         "detail": "text"
       },
-      "value": "Diagnostic des entrées : {detail}",
+      "value": "Diagnostic des données d’entrée : {detail}",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipf.diagnostic.unknown",
@@ -1101,7 +1101,7 @@
     "web.ipf.error.blocked": {
       "kind": "text",
       "parameters": {},
-      "value": "L’exécution ne peut pas démarrer parce que la vérification a relevé des problèmes bloquants. Examinez les diagnostics et vérifiez de nouveau les entrées.",
+      "value": "La vérification préalable a relevé des problèmes dans les données d’entrée qui empêchent le démarrage. Consultez les diagnostics et vérifiez de nouveau les données.",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipf.error.blocked",
@@ -1111,7 +1111,7 @@
     "web.ipf.error.run": {
       "kind": "text",
       "parameters": {},
-      "value": "La demande d’exécution est invalide. Vérifiez les entrées et les paramètres, puis réessayez.",
+      "value": "La demande d’exécution est invalide. Vérifiez les données d’entrée et les paramètres, puis réessayez.",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipf.error.run",
@@ -1131,7 +1131,7 @@
     "web.ipf.event.started": {
       "kind": "text",
       "parameters": {},
-      "value": "Processus de travail démarré",
+      "value": "Processus de calcul démarré",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipf.event.started",
@@ -1151,7 +1151,7 @@
     "web.ipf.event.cancelledqueued": {
       "kind": "text",
       "parameters": {},
-      "value": "Exécution en attente annulée",
+      "value": "Exécution annulée avant le démarrage",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipf.event.cancelledqueued",
@@ -1181,7 +1181,7 @@
     "web.ipf.event.timedout": {
       "kind": "text",
       "parameters": {},
-      "value": "Le processus de travail a dépassé le délai",
+      "value": "Le processus de calcul a dépassé le délai prévu",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipf.event.timedout",
@@ -1191,7 +1191,7 @@
     "web.ipf.event.exited": {
       "kind": "text",
       "parameters": {},
-      "value": "Le processus de travail s’est terminé de façon inattendue",
+      "value": "Le processus de calcul s’est arrêté de façon inattendue",
       "provenance": {
         "kind": "project",
         "source_id": "web.ipf.event.exited",
@@ -1201,7 +1201,7 @@
     "web.modelui.m001": {
       "kind": "text",
       "parameters": {},
-      "value": "Choisissez un paquet du catalogue examiné ou téléversez un paquet lié en JSON. La génération et la validation s’exécutent en Python.",
+      "value": "Choisissez dans le catalogue un paquet déjà examiné ou téléversez le fichier JSON d’un modèle reliant les personnes à leur ménage. La génération et la validation s’effectuent en Python.",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m001",
@@ -1251,7 +1251,7 @@
     "web.modelui.m006": {
       "kind": "text",
       "parameters": {},
-      "value": "Les modèles téléchargeables restent dans le cache local de SynthPopCan.",
+      "value": "Une fois téléchargés, les modèles restent dans le cache local de SynthPopCan.",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m006",
@@ -1261,7 +1261,7 @@
     "web.modelui.m007": {
       "kind": "text",
       "parameters": {},
-      "value": "Ou paquet JSON",
+      "value": "Ou fichier JSON du paquet",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m007",
@@ -1271,7 +1271,7 @@
     "web.modelui.m008": {
       "kind": "text",
       "parameters": {},
-      "value": "Ménages",
+      "value": "Nombre de ménages",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m008",
@@ -1291,7 +1291,7 @@
     "web.modelui.m010": {
       "kind": "text",
       "parameters": {},
-      "value": "Paires nom=valeur séparées par des virgules et prises en charge par le paquet.",
+      "value": "Séparez par des virgules les paires nom=valeur prises en charge par le paquet.",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m010",
@@ -1311,7 +1311,7 @@
     "web.modelui.m012": {
       "kind": "text",
       "parameters": {},
-      "value": "Vérifier le modèle et la taille",
+      "value": "Vérifier le modèle et le volume prévu",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m012",
@@ -1321,7 +1321,7 @@
     "web.modelui.m013": {
       "kind": "text",
       "parameters": {},
-      "value": "Vérification de la provenance du paquet, de la protection des renseignements et de la taille des résultats…",
+      "value": "Vérification de la provenance du paquet, des renseignements sur la confidentialité et de la taille prévue des résultats…",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m013",
@@ -1331,7 +1331,7 @@
     "web.modelui.m014": {
       "kind": "text",
       "parameters": {},
-      "value": "La vérification du modèle a réussi. Les métadonnées de provenance et de confidentialité sont enregistrées.",
+      "value": "La vérification préalable du modèle a réussi. Les métadonnées sur la provenance et la confidentialité sont enregistrées.",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m014",
@@ -1341,7 +1341,7 @@
     "web.modelui.m015": {
       "kind": "text",
       "parameters": {},
-      "value": "La vérification du modèle a relevé un problème de taille bloquant.",
+      "value": "L’espace disque disponible est insuffisant. Libérez de l’espace ou réduisez le nombre de ménages, puis réessayez.",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m015",
@@ -1361,7 +1361,7 @@
     "web.modelui.m017": {
       "kind": "text",
       "parameters": {},
-      "value": "Candidat publiable",
+      "value": "Modèle proposé pour publication",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m017",
@@ -1371,7 +1371,7 @@
     "web.modelui.m018": {
       "kind": "text",
       "parameters": {},
-      "value": "Examen de confidentialité",
+      "value": "Examen de la confidentialité",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m018",
@@ -1391,7 +1391,7 @@
     "web.modelui.m020": {
       "kind": "text",
       "parameters": {},
-      "value": "Ménages demandés",
+      "value": "Nombre de ménages demandé",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m020",
@@ -1411,7 +1411,7 @@
     "web.modelui.m022": {
       "kind": "text",
       "parameters": {},
-      "value": "Base de l’estimation du stockage",
+      "value": "Base de l’estimation de l’espace requis",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m022",
@@ -1421,7 +1421,7 @@
     "web.modelui.m023": {
       "kind": "text",
       "parameters": {},
-      "value": "Les fichiers liés des ménages et des personnes ont été générés et validés en Python.",
+      "value": "Les fichiers des ménages et des personnes ont été générés et validés en Python, y compris les liens entre les deux fichiers.",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m023",
@@ -1481,7 +1481,7 @@
     "web.modelui.m029": {
       "kind": "text",
       "parameters": {},
-      "value": "Réussie",
+      "value": "Réussite",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m029",
@@ -1491,7 +1491,7 @@
     "web.modelui.m030": {
       "kind": "text",
       "parameters": {},
-      "value": "Échouée",
+      "value": "Échec",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m030",
@@ -1501,20 +1501,10 @@
     "web.modelui.m031": {
       "kind": "text",
       "parameters": {},
-      "value": "Modèle lié préparé",
+      "value": "Modèle préparé pour les ménages et les personnes",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m031",
-        "review": "draft"
-      }
-    },
-    "web.modelui.m032": {
-      "kind": "text",
-      "parameters": {},
-      "value": "Modèles préparés indisponibles",
-      "provenance": {
-        "kind": "project",
-        "source_id": "web.modelui.m032",
         "review": "draft"
       }
     },
@@ -1541,7 +1531,7 @@
     "web.modelui.m035": {
       "kind": "text",
       "parameters": {},
-      "value": "Modèle téléchargé, vérifié et prêt pour les exécutions Python enregistrées.",
+      "value": "Le modèle a été téléchargé et vérifié. Il est prêt pour les exécutions Python enregistrées.",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m035",
@@ -1551,7 +1541,7 @@
     "web.modelui.m036": {
       "kind": "text",
       "parameters": {},
-      "value": "Modèle téléchargé supprimé du cache local.",
+      "value": "Le modèle téléchargé a été supprimé du cache local.",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m036",
@@ -1568,20 +1558,10 @@
         "review": "draft"
       }
     },
-    "web.modelui.m038": {
-      "kind": "text",
-      "parameters": {},
-      "value": "Avant de commencer, examinez les enregistrements lus, les marges de contrôle, le résultat attendu et la capacité de l’espace de travail.",
-      "provenance": {
-        "kind": "project",
-        "source_id": "web.modelui.m038",
-        "review": "draft"
-      }
-    },
     "web.modelui.m039": {
       "kind": "text",
       "parameters": {},
-      "value": "Avant de commencer, examinez la provenance du modèle, la confidentialité, les conditions prises en charge et la capacité de l’espace de travail.",
+      "value": "Avant de démarrer, vérifiez la provenance du modèle, les renseignements sur la confidentialité, les conditions prises en charge et l’espace disque disponible.",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m039",
@@ -1604,7 +1584,7 @@
     "web.modelui.subtitle": {
       "kind": "text",
       "parameters": {},
-      "value": "Générez des ménages et des personnes liés à partir d’un modèle préparé.",
+      "value": "À partir d’un modèle préparé, générez des ménages et les personnes qui les composent.",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.subtitle",
@@ -1614,7 +1594,7 @@
     "web.model.event.checking": {
       "kind": "text",
       "parameters": {},
-      "value": "Vérification de la provenance et de la confidentialité du paquet",
+      "value": "Vérification de la provenance du paquet et des renseignements sur la confidentialité",
       "provenance": {
         "kind": "project",
         "source_id": "web.model.event.checking",
@@ -1624,7 +1604,7 @@
     "web.model.event.validating": {
       "kind": "text",
       "parameters": {},
-      "value": "Validation des liens entre ménages et personnes",
+      "value": "Validation des liens entre les personnes et leur ménage",
       "provenance": {
         "kind": "project",
         "source_id": "web.model.event.validating",
@@ -1634,7 +1614,7 @@
     "web.model.event.completed": {
       "kind": "text",
       "parameters": {},
-      "value": "Génération à partir du modèle préparé terminée",
+      "value": "La génération à partir du modèle préparé est terminée.",
       "provenance": {
         "kind": "project",
         "source_id": "web.model.event.completed",
@@ -1644,7 +1624,7 @@
     "web.model.error.selection": {
       "kind": "text",
       "parameters": {},
-      "value": "Choisissez un modèle du catalogue ou un paquet JSON.",
+      "value": "Choisissez un modèle du catalogue ou téléversez le fichier JSON du paquet.",
       "provenance": {
         "kind": "project",
         "source_id": "web.model.error.selection",
@@ -1654,7 +1634,7 @@
     "web.model.error.conditions": {
       "kind": "text",
       "parameters": {},
-      "value": "Les conditions doivent utiliser des paires nom=valeur.",
+      "value": "Indiquez les conditions sous forme de paires nom=valeur.",
       "provenance": {
         "kind": "project",
         "source_id": "web.model.error.conditions",
@@ -1694,7 +1674,7 @@
     "web.model.error.unknown": {
       "kind": "text",
       "parameters": {},
-      "value": "Le modèle sélectionné est indisponible. Actualisez le catalogue et choisissez un modèle.",
+      "value": "Le modèle sélectionné n’est pas disponible. Actualisez la page et choisissez un modèle dans le catalogue.",
       "provenance": {
         "kind": "project",
         "source_id": "web.model.error.unknown",
@@ -1716,7 +1696,7 @@
     "web.smallarea.ui001": {
       "kind": "text",
       "parameters": {},
-      "value": "Préparer une synthèse pour petites régions",
+      "value": "Préparer une synthèse pour les petites régions",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui001",
@@ -1736,7 +1716,7 @@
     "web.smallarea.ui003": {
       "kind": "text",
       "parameters": {},
-      "value": "Choisissez un modèle lié et des contrôles géographiques normalisés. La vérification examine la compatibilité, la taille et l’espace disque avant le démarrage de l’exécution enregistrée.",
+      "value": "Choisissez un modèle lié et des contrôles géographiques normalisés. Avant le démarrage de l’exécution enregistrée, la vérification préalable porte sur la compatibilité des données, le volume prévu et l’espace disque disponible.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui003",
@@ -1746,7 +1726,7 @@
     "web.smallarea.ui004": {
       "kind": "text",
       "parameters": {},
-      "value": "Modèle lié préparé",
+      "value": "Modèle préparé pour les ménages et les personnes",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui004",
@@ -1756,7 +1736,7 @@
     "web.smallarea.ui005": {
       "kind": "text",
       "parameters": {},
-      "value": "Ou CSV des ménages candidats",
+      "value": "Ou fichier CSV des ménages candidats",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui005",
@@ -1766,7 +1746,7 @@
     "web.smallarea.ui006": {
       "kind": "text",
       "parameters": {},
-      "value": "CSV des personnes candidates",
+      "value": "Fichier CSV des personnes candidates",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui006",
@@ -1776,7 +1756,7 @@
     "web.smallarea.ui007": {
       "kind": "text",
       "parameters": {},
-      "value": "CSV des contrôles des ménages",
+      "value": "Fichier CSV des contrôles pour les ménages",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui007",
@@ -1786,7 +1766,7 @@
     "web.smallarea.ui008": {
       "kind": "text",
       "parameters": {},
-      "value": "CSV des contrôles des personnes",
+      "value": "Fichier CSV des contrôles pour les personnes",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui008",
@@ -1816,7 +1796,7 @@
     "web.smallarea.ui011": {
       "kind": "text",
       "parameters": {},
-      "value": "JSON des preuves de l’ensemble de contrôles",
+      "value": "Fichier JSON des éléments justificatifs de l’ensemble de contrôles",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui011",
@@ -1826,7 +1806,7 @@
     "web.smallarea.ui012": {
       "kind": "text",
       "parameters": {},
-      "value": "Contrôles conditionnels des secteurs de recensement",
+      "value": "Contrôles conditionnels par secteur de recensement",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui012",
@@ -1836,7 +1816,7 @@
     "web.smallarea.ui013": {
       "kind": "text",
       "parameters": {},
-      "value": "Choisissez un ensemble général de secteurs de 2016 ou 2021 correspondant et téléversez la source de chaque famille à ajuster.",
+      "value": "Choisissez l’ensemble général de contrôles qui correspond aux secteurs de recensement de 2016 ou de 2021. Téléversez le fichier source de chaque famille de contrôles à ajuster.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui013",
@@ -1856,7 +1836,7 @@
     "web.smallarea.ui015": {
       "kind": "text",
       "parameters": {},
-      "value": "CSV des secteurs sur l’état matrimonial",
+      "value": "État matrimonial par secteur de recensement (CSV)",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui015",
@@ -1876,7 +1856,7 @@
     "web.smallarea.ui017": {
       "kind": "text",
       "parameters": {},
-      "value": "Profil de scolarité CSV ou ZIP",
+      "value": "Profil du recensement sur la scolarité (CSV ou ZIP)",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui017",
@@ -1886,7 +1866,7 @@
     "web.smallarea.ui018": {
       "kind": "text",
       "parameters": {},
-      "value": "Ensemble sur l’activité sur le marché du travail",
+      "value": "Ensemble sur la situation d’activité",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui018",
@@ -1896,7 +1876,7 @@
     "web.smallarea.ui019": {
       "kind": "text",
       "parameters": {},
-      "value": "Profil de la population active CSV ou ZIP",
+      "value": "Profil du recensement sur la situation d’activité (CSV ou ZIP)",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui019",
@@ -1906,7 +1886,7 @@
     "web.smallarea.ui020": {
       "kind": "text",
       "parameters": {},
-      "value": "Ensemble sur l’activité de travail",
+      "value": "Ensemble sur le travail pendant l’année de référence",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui020",
@@ -1916,7 +1896,7 @@
     "web.smallarea.ui021": {
       "kind": "text",
       "parameters": {},
-      "value": "Profil de l’activité de travail CSV ou ZIP",
+      "value": "Profil du recensement sur le travail pendant l’année de référence (CSV ou ZIP)",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui021",
@@ -1926,7 +1906,7 @@
     "web.smallarea.ui022": {
       "kind": "text",
       "parameters": {},
-      "value": "Réalisation par ménages entiers",
+      "value": "Sélection de ménages entiers",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui022",
@@ -1946,7 +1926,7 @@
     "web.smallarea.ui024": {
       "kind": "text",
       "parameters": {},
-      "value": "Améliorer par échanges",
+      "value": "Améliorer l’ajustement par des échanges de ménages",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui024",
@@ -1976,7 +1956,7 @@
     "web.smallarea.ui027": {
       "kind": "text",
       "parameters": {},
-      "value": "Cibles nulles",
+      "value": "Cibles égales à zéro",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui027",
@@ -1996,7 +1976,7 @@
     "web.smallarea.ui029": {
       "kind": "text",
       "parameters": {},
-      "value": "Permettre des résidus aux zéros observés",
+      "value": "Autoriser les écarts résiduels pour les zéros observés",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui029",
@@ -2006,7 +1986,7 @@
     "web.smallarea.ui030": {
       "kind": "text",
       "parameters": {},
-      "value": "GeoJSON des limites pour la carte",
+      "value": "Limites géographiques de la carte (GeoJSON)",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui030",
@@ -2026,7 +2006,7 @@
     "web.smallarea.ui032": {
       "kind": "text",
       "parameters": {},
-      "value": "Colonne géographique de sortie",
+      "value": "Colonne géographique du fichier de sortie",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui032",
@@ -2076,7 +2056,7 @@
     "web.smallarea.ui037": {
       "kind": "text",
       "parameters": {},
-      "value": "Graine de génération",
+      "value": "Graine aléatoire pour la génération",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui037",
@@ -2086,7 +2066,7 @@
     "web.smallarea.ui038": {
       "kind": "text",
       "parameters": {},
-      "value": "Graine de sous-échantillonnage",
+      "value": "Graine aléatoire pour le sous-échantillonnage",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui038",
@@ -2116,7 +2096,7 @@
     "web.smallarea.ui041": {
       "kind": "text",
       "parameters": {},
-      "value": "Un modèle publié liant ménages et personnes. Les modèles téléchargeables sont récupérés au besoin par les commandes générées.",
+      "value": "Ce modèle publié relie les ménages et les personnes. Au besoin, les commandes générées pour le terminal téléchargent le modèle choisi.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui041",
@@ -2126,7 +2106,7 @@
     "web.smallarea.ui042": {
       "kind": "text",
       "parameters": {},
-      "value": "Utilisez un paquet JSON lié local plutôt qu’un identifiant de modèle préparé.",
+      "value": "Utilisez le fichier JSON d’un paquet local qui relie les ménages et les personnes au lieu de fournir l’identifiant d’un modèle préparé.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui042",
@@ -2136,7 +2116,7 @@
     "web.smallarea.ui043": {
       "kind": "text",
       "parameters": {},
-      "value": "Utilisez un CSV de ménages validé existant plutôt que de générer des candidats à partir d’un modèle. Un CSV des personnes est également requis.",
+      "value": "Vous pouvez fournir un fichier CSV déjà validé pour les ménages au lieu de générer les ménages candidats à partir d’un modèle. Fournissez aussi le fichier CSV des personnes.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui043",
@@ -2146,7 +2126,7 @@
     "web.smallarea.ui044": {
       "kind": "text",
       "parameters": {},
-      "value": "Personnes candidates liées accompagnant le CSV des ménages candidats.",
+      "value": "Ce fichier contient les données des personnes liées aux ménages candidats du fichier CSV correspondant.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui044",
@@ -2156,7 +2136,7 @@
     "web.smallarea.ui045": {
       "kind": "text",
       "parameters": {},
-      "value": "Contrôles normalisés des ménages comportant une dimension géographique cible et des marges au niveau des ménages.",
+      "value": "Les contrôles normalisés pour les ménages comprennent une seule dimension géographique cible et des marges de contrôle pour les ménages.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui045",
@@ -2166,7 +2146,7 @@
     "web.smallarea.ui046": {
       "kind": "text",
       "parameters": {},
-      "value": "Contrôles facultatifs au niveau des personnes pour le calage conjoint lié. Ils figurent dans la commande, mais ne sont pas nécessaires à l’estimation de la taille.",
+      "value": "Ces contrôles facultatifs servent au calage conjoint des personnes et des ménages. La commande générée les inclut, mais ils ne sont pas nécessaires pour estimer le volume de données.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui046",
@@ -2176,7 +2156,7 @@
     "web.smallarea.ui047": {
       "kind": "text",
       "parameters": {},
-      "value": "Contrat de contrôles ménages-personnes examiné pour 2016 ou 2021, facultatif. Les contrôles normalisés bruts restent disponibles sans ensemble sélectionné.",
+      "value": "Cet ensemble facultatif définit les contrôles examinés pour les ménages et les personnes du Recensement de 2016 ou de 2021. Sans ensemble, vous pouvez utiliser les contrôles normalisés bruts.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui047",
@@ -2186,7 +2166,7 @@
     "web.smallarea.ui048": {
       "kind": "text",
       "parameters": {},
-      "value": "Requis avec un ensemble examiné. Ce JSON strict lie l’ensemble, la révision de la source, l’univers, la géographie et les tableaux exacts de contrôles.",
+      "value": "Ce fichier JSON est obligatoire avec un ensemble de contrôles examiné. Il doit respecter le format prescrit et relier cet ensemble à la version de la source, à l’univers, à la région et aux tableaux exacts de contrôles pour les ménages et les personnes.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui048",
@@ -2196,7 +2176,7 @@
     "web.smallarea.ui049": {
       "kind": "text",
       "parameters": {},
-      "value": "GeoJSON WGS-84 préparé facultatif dont les entités ont une propriété geo_id correspondant aux valeurs géographiques de sortie.",
+      "value": "Ce fichier GeoJSON facultatif doit utiliser le système WGS-84. La propriété geo_id de chaque entité doit correspondre à la valeur géographique de sortie.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui049",
@@ -2216,7 +2196,7 @@
     "web.smallarea.ui051": {
       "kind": "text",
       "parameters": {},
-      "value": "La colonne écrite dans les lignes de ménages et de personnes générées. Elle correspond généralement à la dimension géographique.",
+      "value": "Cette colonne figure dans chaque enregistrement de ménage ou de personne généré. Son nom correspond généralement à la dimension géographique.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui051",
@@ -2236,7 +2216,7 @@
     "web.smallarea.ui053": {
       "kind": "text",
       "parameters": {},
-      "value": "Sous-ensemble facultatif de candidats ajustés pour chaque région cible. Les petits bassins accélèrent les explorations.",
+      "value": "Sous-ensemble facultatif de ménages candidats utilisé pour le calage dans chaque région cible. Un bassin plus petit accélère les essais.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui053",
@@ -2246,7 +2226,7 @@
     "web.smallarea.ui054": {
       "kind": "text",
       "parameters": {},
-      "value": "Utilisé uniquement pour estimer les lignes de personnes dans le résultat lié final.",
+      "value": "Cette moyenne sert uniquement à estimer le nombre d’enregistrements de personnes dans les fichiers de sortie liés.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui054",
@@ -2256,7 +2236,7 @@
     "web.smallarea.ui055": {
       "kind": "text",
       "parameters": {},
-      "value": "Rend la génération des candidats reproductible sans modifier les candidats sélectionnés pour le calage.",
+      "value": "Cette graine permet de reproduire la génération des ménages candidats. Une graine distincte sert à sélectionner le sous-échantillon pour le calage.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui055",
@@ -2266,7 +2246,7 @@
     "web.smallarea.ui056": {
       "kind": "text",
       "parameters": {},
-      "value": "Contrôle le sous-échantillon du bassin de calage indépendamment de la génération. Faites-la varier pour tester la sensibilité.",
+      "value": "Cette graine détermine le sous-échantillon du bassin de calage, indépendamment de la génération des candidats. Faites-la varier pour évaluer la sensibilité des résultats.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.ui056",
@@ -2298,15 +2278,15 @@
       },
       "count_parameter": "count",
       "forms": {
-        "one": "{count} région n’a pas convergé. Examinez report.json et le résidu le plus élevé avant d’utiliser les résultats.",
-        "other": "{count} régions n’ont pas convergé. Examinez report.json et le résidu le plus élevé avant d’utiliser les résultats.",
-        "many": "{count} régions n’ont pas convergé. Examinez report.json et le résidu le plus élevé avant d’utiliser les résultats."
+        "one": "{count} région n’a pas convergé. Examinez report.json et le plus grand écart résiduel avant d’utiliser les résultats.",
+        "other": "{count} régions n’ont pas convergé. Examinez report.json et le plus grand écart résiduel avant d’utiliser les résultats.",
+        "many": "{count} régions n’ont pas convergé. Examinez report.json et le plus grand écart résiduel avant d’utiliser les résultats."
       }
     },
     "web.smallarea.steps": {
       "kind": "text",
       "parameters": {},
-      "value": "Étapes de l’exécution pour petites régions",
+      "value": "Étapes de l’exécution pour les petites régions",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.steps",
@@ -2316,7 +2296,7 @@
     "web.smallarea.error.candidates": {
       "kind": "text",
       "parameters": {},
-      "value": "Choisissez à la fois les fichiers CSV des ménages et des personnes candidats.",
+      "value": "Sélectionnez les deux fichiers CSV de candidats, celui des ménages et celui des personnes.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.error.candidates",
@@ -2326,7 +2306,7 @@
     "web.smallarea.error.source": {
       "kind": "text",
       "parameters": {},
-      "value": "Choisissez un modèle ou paquet, ou une paire de fichiers de candidats liés.",
+      "value": "Sélectionnez une seule source de candidats. Choisissez un modèle, un paquet ou les deux fichiers CSV liés des ménages et des personnes.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.error.source",
@@ -2336,7 +2316,7 @@
     "web.smallarea.error.controls": {
       "kind": "text",
       "parameters": {},
-      "value": "Choisissez le CSV des contrôles des ménages.",
+      "value": "Sélectionnez le fichier CSV des contrôles pour les ménages.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.error.controls",
@@ -2346,7 +2326,7 @@
     "web.smallarea.error.person": {
       "kind": "text",
       "parameters": {},
-      "value": "Les ensembles de contrôles examinés exigent un CSV des contrôles des personnes.",
+      "value": "Un ensemble de contrôles examiné exige le fichier CSV des contrôles pour les personnes.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.error.person",
@@ -2356,7 +2336,7 @@
     "web.smallarea.error.evidence": {
       "kind": "text",
       "parameters": {},
-      "value": "Choisissez à la fois un ensemble de contrôles examiné et son JSON de preuves.",
+      "value": "Sélectionnez un ensemble de contrôles examiné et le fichier JSON qui contient ses éléments justificatifs.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.error.evidence",
@@ -2366,7 +2346,7 @@
     "web.smallarea.error.conditional": {
       "kind": "text",
       "parameters": {},
-      "value": "Les contrôles conditionnels exigent un ensemble général examiné et des contrôles des personnes.",
+      "value": "Les contrôles conditionnels exigent un ensemble général de contrôles examiné et des contrôles pour les personnes.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.error.conditional",
@@ -2378,7 +2358,7 @@
       "parameters": {
         "family": "text"
       },
-      "value": "Choisissez à la fois l’ensemble {family} et son fichier source.",
+      "value": "Sélectionnez l’ensemble {family} et son fichier source.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.error.family",
@@ -2408,7 +2388,7 @@
     "web.smallarea.family.labour": {
       "kind": "text",
       "parameters": {},
-      "value": "sur la population active",
+      "value": "sur la situation d’activité",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.family.labour",
@@ -2418,7 +2398,7 @@
     "web.smallarea.family.work": {
       "kind": "text",
       "parameters": {},
-      "value": "sur l’activité de travail",
+      "value": "sur le travail pendant l’année de référence",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.family.work",
@@ -2428,7 +2408,7 @@
     "web.smallarea.dynamic001": {
       "kind": "text",
       "parameters": {},
-      "value": "Téléversement et vérification de l’exécution prévue pour petites régions…",
+      "value": "Téléversement des fichiers et vérification de l’exécution prévue pour les petites régions…",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.dynamic001",
@@ -2438,7 +2418,7 @@
     "web.smallarea.dynamic002": {
       "kind": "text",
       "parameters": {},
-      "value": "Les entrées ont changé. Estimez de nouveau l’exécution avant de la démarrer.",
+      "value": "Les données d’entrée ont changé. Refaites l’estimation avant de démarrer l’exécution.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.dynamic002",
@@ -2448,7 +2428,7 @@
     "web.smallarea.dynamic003": {
       "kind": "text",
       "parameters": {},
-      "value": "Vérification préalable terminée. Examinez la taille avant de démarrer l’exécution enregistrée.",
+      "value": "Vérification préalable terminée. Examinez les estimations avant de démarrer l’exécution enregistrée.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.dynamic003",
@@ -2458,7 +2438,7 @@
     "web.smallarea.dynamic004": {
       "kind": "text",
       "parameters": {},
-      "value": "La vérification a détecté une capacité insuffisante dans l’espace de travail.",
+      "value": "La vérification préalable indique que l’espace disque disponible est insuffisant.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.dynamic004",
@@ -2488,7 +2468,7 @@
     "web.smallarea.dynamic007": {
       "kind": "text",
       "parameters": {},
-      "value": "Personnes estimées",
+      "value": "Nombre estimé de personnes",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.dynamic007",
@@ -2528,7 +2508,7 @@
     "web.smallarea.dynamic011": {
       "kind": "text",
       "parameters": {},
-      "value": "Démarrer l’exécution enregistrée pour petites régions",
+      "value": "Démarrer l’exécution enregistrée pour les petites régions",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.dynamic011",
@@ -2538,20 +2518,10 @@
     "web.smallarea.dynamic012": {
       "kind": "text",
       "parameters": {},
-      "value": "Démarrage de l’exécution enregistrée pour petites régions…",
+      "value": "Démarrage de l’exécution enregistrée pour les petites régions…",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.dynamic012",
-        "review": "draft"
-      }
-    },
-    "web.smallarea.dynamic013": {
-      "kind": "text",
-      "parameters": {},
-      "value": "Choisir un modèle préparé",
-      "provenance": {
-        "kind": "project",
-        "source_id": "web.smallarea.dynamic013",
         "review": "draft"
       }
     },
@@ -2568,7 +2538,7 @@
     "web.smallarea.dynamic015": {
       "kind": "text",
       "parameters": {},
-      "value": "Les ensembles de contrôles examinés sont indisponibles; les contrôles normalisés bruts restent disponibles.",
+      "value": "Les ensembles de contrôles examinés ne sont pas disponibles. Vous pouvez tout de même utiliser les contrôles normalisés bruts.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.dynamic015",
@@ -2578,7 +2548,7 @@
     "web.smallarea.dynamic016": {
       "kind": "text",
       "parameters": {},
-      "value": "Synthèse liée pour petites régions",
+      "value": "Synthèse de ménages et de personnes liés pour les petites régions",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.dynamic016",
@@ -2588,7 +2558,7 @@
     "web.smallarea.dynamic017": {
       "kind": "text",
       "parameters": {},
-      "value": "Générez et calez des ménages et des personnes liés pour de petites régions.",
+      "value": "Générez des ménages et les personnes qui les composent, puis effectuez le calage par petite région.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.dynamic017",
@@ -2658,7 +2628,7 @@
     "web.smallarea.dynamic024": {
       "kind": "text",
       "parameters": {},
-      "value": "Résidu le plus élevé",
+      "value": "Plus grand écart résiduel",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.dynamic024",
@@ -2668,7 +2638,7 @@
     "web.smallarea.dynamic025": {
       "kind": "text",
       "parameters": {},
-      "value": "Erreur maximale réalisée",
+      "value": "Erreur maximale après sélection des ménages entiers",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.dynamic025",
@@ -2688,7 +2658,7 @@
     "web.smallarea.dynamic027": {
       "kind": "text",
       "parameters": {},
-      "value": "Non indiqué",
+      "value": "Valeur non fournie",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.dynamic027",
@@ -2698,20 +2668,10 @@
     "web.smallarea.dynamic028": {
       "kind": "text",
       "parameters": {},
-      "value": "Aucun au-dessus de la tolérance",
+      "value": "Aucun écart au-delà du seuil de tolérance",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.dynamic028",
-        "review": "draft"
-      }
-    },
-    "web.smallarea.extra001": {
-      "kind": "text",
-      "parameters": {},
-      "value": "Capacité de l’espace de travail",
-      "provenance": {
-        "kind": "project",
-        "source_id": "web.smallarea.extra001",
         "review": "draft"
       }
     },
@@ -2748,7 +2708,7 @@
     "web.smallarea.event02": {
       "kind": "text",
       "parameters": {},
-      "value": "Regroupement des tailles des ménages candidats",
+      "value": "Regroupement des ménages candidats selon leur taille",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.event02",
@@ -2778,7 +2738,7 @@
     "web.smallarea.event05": {
       "kind": "text",
       "parameters": {},
-      "value": "Synthèse pour petites régions terminée",
+      "value": "Synthèse pour les petites régions terminée",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.event05",
@@ -2788,7 +2748,7 @@
     "web.smallarea.event06": {
       "kind": "text",
       "parameters": {},
-      "value": "Vérification du bassin de candidats liés pour l’ensemble des contrôles",
+      "value": "Vérification de la compatibilité du bassin de candidats liés avec tous les contrôles",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.event06",
@@ -2798,7 +2758,7 @@
     "web.smallarea.event07": {
       "kind": "text",
       "parameters": {},
-      "value": "Calage du lot géographique préparé",
+      "value": "Calage du lot de régions préparé",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.event07",
@@ -2808,7 +2768,7 @@
     "web.smallarea.event08": {
       "kind": "text",
       "parameters": {},
-      "value": "Combinaison des lignes attribuées et validation des liens entre ménages et personnes",
+      "value": "Regroupement des enregistrements attribués et validation des liens entre les ménages et les personnes",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.event08",
@@ -2818,7 +2778,7 @@
     "web.smallarea.event09": {
       "kind": "text",
       "parameters": {},
-      "value": "Vérification indépendante de chaque cellule de contrôle réalisée",
+      "value": "Vérification indépendante des effectifs obtenus dans chaque cellule de contrôle",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.event09",
@@ -2848,7 +2808,7 @@
     "web.smallarea.restart01": {
       "kind": "text",
       "parameters": {},
-      "value": "Seules les exécutions interrompues pour petites régions peuvent être redémarrées.",
+      "value": "Le redémarrage est réservé aux exécutions interrompues de synthèse pour les petites régions.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.restart01",
@@ -2858,7 +2818,7 @@
     "web.smallarea.restart02": {
       "kind": "text",
       "parameters": {},
-      "value": "Cette exécution utilisait une autre version de SynthPopCan; créez une nouvelle exécution.",
+      "value": "Cette exécution a été lancée avec une autre version de SynthPopCan. Créez une nouvelle exécution.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.restart02",
@@ -2868,7 +2828,7 @@
     "web.smallarea.restart03": {
       "kind": "text",
       "parameters": {},
-      "value": "Les preuves ou les entrées ont changé; créez une nouvelle exécution.",
+      "value": "Les éléments justificatifs ou les données d’entrée de l’exécution ont changé. Créez une nouvelle exécution.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.restart03",
@@ -2878,7 +2838,7 @@
     "web.smallarea.restart04": {
       "kind": "text",
       "parameters": {},
-      "value": "Les entrées enregistrées ne passent plus la vérification; créez une nouvelle exécution et vérifiez les contrôles et le bassin de candidats.",
+      "value": "Les données d’entrée enregistrées ne satisfont plus aux critères de la vérification préalable. Créez une nouvelle exécution et vérifiez les contrôles et la présence de candidats pour chaque catégorie requise.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.restart04",
@@ -2888,7 +2848,7 @@
     "web.smallarea.restart05": {
       "kind": "text",
       "parameters": {},
-      "value": "La capacité de l’espace de travail est insuffisante pour redémarrer cette exécution.",
+      "value": "L’espace disque disponible est insuffisant pour redémarrer cette exécution. Libérez de l’espace et réessayez.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.restart05",
@@ -2898,7 +2858,7 @@
     "web.smallarea.restart06": {
       "kind": "text",
       "parameters": {},
-      "value": "Impossible de redémarrer cette exécution. Vérifiez son état et l’intégrité des entrées, ou créez une nouvelle exécution.",
+      "value": "Impossible de redémarrer cette exécution. Vérifiez son état et l’intégrité des données d’entrée ou créez une nouvelle exécution.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.restart06",
@@ -2908,7 +2868,7 @@
     "web.smallarea.conditional01": {
       "kind": "text",
       "parameters": {},
-      "value": "L’ensemble conditionnel sélectionné exige sa géographie de secteur de recensement de Statistique Canada correspondante. Choisissez la même année de recensement et la même géographie.",
+      "value": "L’ensemble conditionnel sélectionné exige les secteurs de recensement correspondants de Statistique Canada. Choisissez la même année de recensement et le même niveau géographique que ceux de l’ensemble.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional01",
@@ -2918,7 +2878,7 @@
     "web.smallarea.conditional02": {
       "kind": "text",
       "parameters": {},
-      "value": "L’ensemble conditionnel sélectionné exige son ensemble général intégré correspondant. Choisissez des ensembles compatibles pour la même année de recensement et la même géographie.",
+      "value": "L’ensemble conditionnel sélectionné exige l’ensemble général de contrôles intégré correspondant. Choisissez des ensembles compatibles pour la même année de recensement et le même niveau géographique.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional02",
@@ -2928,7 +2888,7 @@
     "web.smallarea.conditional03": {
       "kind": "text",
       "parameters": {},
-      "value": "Chaque ensemble conditionnel exige sa source correspondante. Téléversez la source de chaque ensemble sélectionné.",
+      "value": "Téléversez le fichier source qui correspond à chaque ensemble conditionnel sélectionné.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional03",
@@ -2938,7 +2898,7 @@
     "web.smallarea.conditional04": {
       "kind": "text",
       "parameters": {},
-      "value": "Les contrôles conditionnels exigent des contrôles des personnes et une géographie de recensement explicite. Fournissez les deux avant de continuer.",
+      "value": "Les contrôles conditionnels exigent des contrôles pour les personnes et une géographie de recensement explicite. Fournissez les contrôles et précisez la géographie avant de continuer.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional04",
@@ -2948,7 +2908,7 @@
     "web.smallarea.conditional05": {
       "kind": "text",
       "parameters": {},
-      "value": "La source sélectionnée n’est pas le CSV ou ZIP attendu du Profil des secteurs. Téléversez la source correspondant à l’année et à l’ensemble sélectionnés.",
+      "value": "La source sélectionnée doit être un fichier CSV ou ZIP du Profil du recensement par secteur. Téléversez le fichier qui correspond à l’année de recensement et à l’ensemble choisis.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional05",
@@ -2958,7 +2918,7 @@
     "web.smallarea.conditional06": {
       "kind": "text",
       "parameters": {},
-      "value": "Les contrôles conditionnels et des personnes ont des dénominateurs de ménages privés incompatibles. Vérifiez leur source, leur géographie et leur année de recensement.",
+      "value": "Les contrôles conditionnels et les contrôles pour les personnes utilisent des dénominateurs incompatibles pour la population des ménages privés. Vérifiez la source, la région et l’année de recensement.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional06",
@@ -2968,7 +2928,7 @@
     "web.smallarea.conditional07": {
       "kind": "text",
       "parameters": {},
-      "value": "Les comptes de la source conditionnelle dépassent la marge d’arrondi permise du recensement. Vérifiez les comptes et la géographie sélectionnée.",
+      "value": "Les écarts entre les effectifs de la source des contrôles conditionnels dépassent la marge permise pour l’arrondissement des données du recensement. Vérifiez les effectifs et la région sélectionnée.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional07",
@@ -2978,7 +2938,7 @@
     "web.smallarea.conditional08": {
       "kind": "text",
       "parameters": {},
-      "value": "Un compte requis de la source conditionnelle est supprimé ou indisponible. Choisissez une région avec des contrôles publiés ou omettez l’ensemble concerné.",
+      "value": "Un effectif requis pour les contrôles conditionnels est supprimé ou indisponible dans le fichier source. Choisissez une région pour laquelle les contrôles sont publiés ou omettez l’ensemble concerné.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional08",
@@ -2988,7 +2948,7 @@
     "web.smallarea.conditional09": {
       "kind": "text",
       "parameters": {},
-      "value": "La source conditionnelle contient des lignes ou cellules en double. Vérifiez la source téléversée pour la géographie sélectionnée.",
+      "value": "Le fichier source des contrôles conditionnels contient des lignes ou des cellules en double. Vérifiez les données de la région sélectionnée dans le fichier téléversé.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional09",
@@ -2998,7 +2958,7 @@
     "web.smallarea.conditional10": {
       "kind": "text",
       "parameters": {},
-      "value": "Des lignes ou champs requis de la source conditionnelle sont absents. Vérifiez la source téléversée et la géographie sélectionnée.",
+      "value": "Des lignes ou des champs obligatoires manquent dans le fichier source des contrôles conditionnels. Vérifiez le fichier téléversé et la région sélectionnée.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional10",
@@ -3008,7 +2968,7 @@
     "web.smallarea.conditional11": {
       "kind": "text",
       "parameters": {},
-      "value": "Une ligne requise du Profil du recensement est indisponible ou invalide. Vérifiez les comptes et choisissez une région avec des contrôles publiés.",
+      "value": "Une ligne obligatoire du Profil du recensement est indisponible ou invalide. Vérifiez les effectifs dans la source et choisissez une région pour laquelle les contrôles sont publiés.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional11",
@@ -3018,7 +2978,7 @@
     "web.smallarea.conditional12": {
       "kind": "text",
       "parameters": {},
-      "value": "Un compte du Profil du recensement n’est pas arrondi à la base cinq. Vérifiez que la source téléversée contient les comptes publiés attendus.",
+      "value": "Un effectif du Profil du recensement n’est pas arrondi à un multiple de cinq. Vérifiez que le fichier téléversé contient les effectifs publiés attendus.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional12",
@@ -3028,7 +2988,7 @@
     "web.smallarea.conditional13": {
       "kind": "text",
       "parameters": {},
-      "value": "L’ensemble conditionnel sélectionné n’est pas reconnu. Choisissez un ensemble proposé pour l’année et la géographie souhaitées.",
+      "value": "L’ensemble conditionnel sélectionné n’est pas reconnu. Choisissez dans la liste un ensemble qui correspond à l’année de recensement et au niveau géographique voulus.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional13",
@@ -3038,7 +2998,7 @@
     "web.smallarea.conditional14": {
       "kind": "text",
       "parameters": {},
-      "value": "Les géographies des contrôles conditionnels et des personnes diffèrent. Fournissez des contrôles couvrant les mêmes géographies.",
+      "value": "Les régions couvertes par les contrôles conditionnels diffèrent de celles des contrôles pour les personnes. Fournissez des contrôles qui couvrent les mêmes régions.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional14",
@@ -3048,7 +3008,7 @@
     "web.smallarea.conditional15": {
       "kind": "text",
       "parameters": {},
-      "value": "La cible conditionnelle des moins de 15 ans est incompatible avec les contrôles des personnes. Vérifiez les totaux par âge et les preuves de la source.",
+      "value": "La cible conditionnelle des moins de 15 ans est incompatible avec les contrôles pour les personnes. Vérifiez les totaux par âge et les éléments justificatifs de la source.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional15",
@@ -3058,7 +3018,7 @@
     "web.smallarea.conditional16": {
       "kind": "text",
       "parameters": {},
-      "value": "La somme des cibles des catégories admissibles doit correspondre au dénominateur des personnes de 15 ans et plus. Vérifiez les comptes et les preuves de la source.",
+      "value": "La somme des cibles des catégories admissibles doit correspondre au nombre total de personnes de 15 ans et plus. Vérifiez les effectifs des contrôles conditionnels et les éléments justificatifs de la source.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional16",
@@ -3068,7 +3028,7 @@
     "web.smallarea.conditional17": {
       "kind": "text",
       "parameters": {},
-      "value": "Les personnes candidates comprennent une catégorie admissible non prise en charge. Vérifiez les champs des candidats et la table de correspondance de l’ensemble.",
+      "value": "Les données des personnes candidates contiennent une catégorie admissible non prise en charge. Vérifiez les champs de ces données et la table de correspondance de l’ensemble.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional17",
@@ -3078,7 +3038,7 @@
     "web.smallarea.conditional18": {
       "kind": "text",
       "parameters": {},
-      "value": "Les personnes candidates comprennent une catégorie d’âge inconnue. Vérifiez le champ d’âge et la table de correspondance de l’ensemble.",
+      "value": "Les données des personnes candidates contiennent une catégorie d’âge inconnue. Vérifiez le champ d’âge et la table de correspondance de l’ensemble.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional18",
@@ -3088,7 +3048,7 @@
     "web.smallarea.conditional19": {
       "kind": "text",
       "parameters": {},
-      "value": "Les contrôles conditionnels n’ont pas pu être validés. Vérifiez les ensembles, les données sources, la géographie et les candidats; utilisez la ligne de commande pour des diagnostics détaillés.",
+      "value": "Impossible de valider les contrôles conditionnels. Vérifiez les ensembles sélectionnés, les données sources, la géographie et la présence de candidats pour chaque catégorie requise. Pour obtenir un diagnostic détaillé, utilisez l’interface en ligne de commande.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.conditional19",
@@ -3098,7 +3058,7 @@
     "web.smallarea.interrupted": {
       "kind": "text",
       "parameters": {},
-      "value": "Exécution interrompue. Vous pouvez la redémarrer à partir des entrées enregistrées.",
+      "value": "Exécution interrompue. Vous pouvez la redémarrer à partir des données d’entrée enregistrées.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.interrupted",
@@ -3108,7 +3068,7 @@
     "web.smallarea.restart07": {
       "kind": "text",
       "parameters": {},
-      "value": "Les entrées ont changé pendant la vérification du redémarrage; créez une nouvelle exécution.",
+      "value": "Les données d’entrée ont changé pendant la vérification préalable au redémarrage. Créez une nouvelle exécution.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.restart07",
@@ -3118,7 +3078,7 @@
     "web.smallarea.restart08": {
       "kind": "text",
       "parameters": {},
-      "value": "Le chemin du modèle précédent est invalide; créez une nouvelle exécution.",
+      "value": "Le chemin d’accès au modèle utilisé précédemment est invalide. Créez une nouvelle exécution.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.restart08",
@@ -3128,7 +3088,7 @@
     "web.smallarea.restart09": {
       "kind": "text",
       "parameters": {},
-      "value": "Le modèle précédent ne peut pas être vérifié; créez une nouvelle exécution.",
+      "value": "Impossible de vérifier le modèle utilisé précédemment. Créez une nouvelle exécution.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.restart09",
@@ -3138,7 +3098,7 @@
     "web.smallarea.restart10": {
       "kind": "text",
       "parameters": {},
-      "value": "Le modèle a changé depuis l’interruption; créez une nouvelle exécution.",
+      "value": "Le modèle a changé depuis l’interruption de l’exécution. Créez une nouvelle exécution.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.restart10",
@@ -3148,7 +3108,7 @@
     "web.smallarea.restart11": {
       "kind": "text",
       "parameters": {},
-      "value": "Le dossier des entrées est invalide; créez une nouvelle exécution.",
+      "value": "Le dossier des données d’entrée de l’exécution est invalide. Créez une nouvelle exécution.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.restart11",
@@ -3158,7 +3118,7 @@
     "web.smallarea.restart12": {
       "kind": "text",
       "parameters": {},
-      "value": "Le chemin des entrées est invalide; créez une nouvelle exécution.",
+      "value": "Le chemin d’accès aux données d’entrée de l’exécution est invalide. Créez une nouvelle exécution.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.restart12",
@@ -3168,7 +3128,7 @@
     "web.smallarea.restart13": {
       "kind": "text",
       "parameters": {},
-      "value": "L’exécution comporte des identifiants d’entrée en double.",
+      "value": "Des identifiants de données d’entrée apparaissent en double dans cette exécution.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.restart13",
@@ -3178,7 +3138,7 @@
     "web.smallarea.restart14": {
       "kind": "text",
       "parameters": {},
-      "value": "Les entrées de l’exécution ont changé; créez une nouvelle exécution.",
+      "value": "Les données d’entrée de l’exécution ont changé. Créez une nouvelle exécution.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.restart14",
@@ -3198,10 +3158,53 @@
     "web.smallarea.runblocked": {
       "kind": "text",
       "parameters": {},
-      "value": "L’exécution ne peut pas démarrer parce que la vérification a relevé des problèmes bloquants. Examinez les diagnostics et vérifiez de nouveau les entrées.",
+      "value": "La vérification préalable a relevé des problèmes qui empêchent le démarrage de l’exécution. Examinez les diagnostics et vérifiez de nouveau les données d’entrée.",
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.runblocked",
+        "review": "draft"
+      }
+    },
+    "web.modelui.safedemo": {
+      "kind": "text",
+      "parameters": {},
+      "value": "Démonstration sécuritaire avec des données synthétiques",
+      "provenance": {
+        "kind": "project",
+        "source_id": "web.modelui.safedemo",
+        "review": "draft"
+      }
+    },
+    "web.modelui.recorded": {
+      "kind": "text",
+      "parameters": {},
+      "value": "Examen consigné",
+      "provenance": {
+        "kind": "project",
+        "source_id": "web.modelui.recorded",
+        "review": "draft"
+      }
+    },
+    "web.modelui.noconditions": {
+      "kind": "text",
+      "parameters": {},
+      "value": "Aucune",
+      "provenance": {
+        "kind": "project",
+        "source_id": "web.modelui.noconditions",
+        "review": "draft"
+      }
+    },
+    "web.smallarea.residual": {
+      "kind": "text",
+      "parameters": {
+        "error": "number",
+        "location": "text"
+      },
+      "value": "{error} dans {location}",
+      "provenance": {
+        "kind": "project",
+        "source_id": "web.smallarea.residual",
         "review": "draft"
       }
     }

@@ -1,5 +1,5 @@
 {
-  "revision": "small-area-preview-1",
+  "revision": "core-review-1",
   "guarded_literal_module": "src/synthpopcan/web/localization-ui.mjs",
   "covered_ids": [],
   "draft_ids": [
@@ -137,15 +137,16 @@
     "web.modelui.m029",
     "web.modelui.m030",
     "web.modelui.m031",
-    "web.modelui.m032",
     "web.modelui.m033",
     "web.modelui.m034",
     "web.modelui.m035",
     "web.modelui.m036",
     "web.modelui.m037",
-    "web.modelui.m038",
     "web.modelui.m039",
+    "web.modelui.noconditions",
     "web.modelui.option",
+    "web.modelui.recorded",
+    "web.modelui.safedemo",
     "web.modelui.steps",
     "web.modelui.subtitle",
     "web.run.identifier",
@@ -192,7 +193,6 @@
     "web.smallarea.dynamic010",
     "web.smallarea.dynamic011",
     "web.smallarea.dynamic012",
-    "web.smallarea.dynamic013",
     "web.smallarea.dynamic014",
     "web.smallarea.dynamic015",
     "web.smallarea.dynamic016",
@@ -226,7 +226,6 @@
     "web.smallarea.event09",
     "web.smallarea.event10",
     "web.smallarea.event11",
-    "web.smallarea.extra001",
     "web.smallarea.extra002",
     "web.smallarea.extra003",
     "web.smallarea.family.education",
@@ -235,6 +234,7 @@
     "web.smallarea.family.work",
     "web.smallarea.interrupted",
     "web.smallarea.pool",
+    "web.smallarea.residual",
     "web.smallarea.restart01",
     "web.smallarea.restart02",
     "web.smallarea.restart03",
@@ -327,10 +327,10 @@
     "untranslated_surface_groups": 4
   },
   "untranslated_surfaces": [
-    "web HTML outside the shared shell and language selector",
-    "web workflows outside the shared run list",
-    "unknown and parameterized server messages",
-    "generated reports and maps"
+    "unrecognized server details, worker exceptions and legacy events",
+    "source data, model metadata and third-party attribution",
+    "reproduction commands, raw diagnostics and machine identifiers",
+    "generated reports and standalone maps"
   ],
   "note": "Draft translations are a preview and are not reviewed coverage."
 }

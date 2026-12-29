@@ -360,6 +360,8 @@ Run the focused checks with
 ## Benchmarks
 
 - `benchmarks.py` contains the maintained local IPF and small-area probes.
+- `benchmark_support.py` compares seeded and LP-augmented candidate pools on
+  [prepared 2021 Census tracts](../docs/records/scipy-support-2026-12-29.md).
 - `benchmark_national_candidate_pools.py` measures the bounded national
   candidate-pool path.
 

@@ -27,7 +27,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 import numpy as np
-import pandas as pd
 
 from synthpopcan._joint_calibration import (
     IPUSupport,
@@ -62,6 +61,8 @@ from synthpopcan.methodological_validation import (
 from synthpopcan.tabular import format_csv_number
 
 if TYPE_CHECKING:
+    import pandas as pd
+
     import synthpopcan.control_packs
 
 HouseholdRow = dict[str, str]
@@ -2413,6 +2414,8 @@ def _expand_realized_population(
     if not weights_by_geography:
         raise ValueError("at least one target geography is required")
 
+    import pandas as pd
+
     df_hh = pd.DataFrame(households)
     df_p = pd.DataFrame(persons) if persons else None
     all_idxs, all_geos, integer_weights, expected_counts = _build_replication_index(
@@ -2633,6 +2636,8 @@ def _try_write_string_frame(frame, path):
     """Bound conversion memory; restart pandas output on unsupported values."""
     if len(frame) < _NATIVE_WRITE_ROWS or len(frame.columns) < 2:
         return None
+    import pandas as pd
+
     if any(
         not isinstance(name, str) or not isinstance(dtype, pd.StringDtype)
         for name, dtype in frame.dtypes.items()

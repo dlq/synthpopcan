@@ -141,7 +141,10 @@ def test_citation_schema_validation_is_a_local_and_ci_gate() -> None:
     local_gate = Path("scripts/check.sh").read_text()
     ci_gate = Path(".github/workflows/ci.yml").read_text()
 
-    assert any(item.startswith("cffconvert>=") for item in dev_dependencies)
+    assert any(
+        isinstance(item, str) and item.startswith("cffconvert>=")
+        for item in dev_dependencies
+    )
     assert not any(item.startswith("cffconvert") for item in runtime_dependencies)
     assert "uv run --locked cffconvert --validate" in local_gate
     assert "uv run --locked cffconvert --validate" in ci_gate

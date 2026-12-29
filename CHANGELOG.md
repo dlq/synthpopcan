@@ -4,6 +4,12 @@ All notable public changes to SynthPopCan are tracked here.
 
 ## Unreleased
 
+- Revise Canadian French web preview messages and clarify recovery steps for
+  unavailable models and insufficient disk space. Show small residuals without
+  rounding them to zero and preserve source labels when switching languages.
+  Human review of the French drafts is pending.
+- Defer loading pandas and the local server until needed, reducing startup
+  time for basic imports and CLI help. Installation options are unchanged.
 - Use coordinated regional repair by default for prepared municipal pools
   in `synthpopcan geo fit-region` and `synthpopcan.regional.fit_region`.
   Report household reuse, retained starts and two-person renter-share errors.

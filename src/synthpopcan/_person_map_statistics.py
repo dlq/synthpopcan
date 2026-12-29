@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import pandas as pd
 
 
 @dataclass(frozen=True)
@@ -308,6 +307,8 @@ def _chunks(
     extra_fields: Iterable[str] = (),
 ):
     """Keep CSV record semantics, including blank records and quoted newlines."""
+    import pandas as pd
+
     wanted = tuple(
         dict.fromkeys(
             (
@@ -368,6 +369,8 @@ def _chunks(
 
 
 def _codes(values, valid):
+    import pandas as pd
+
     raw_codes, raw_values = pd.factorize(values, sort=False)
     lookup = np.array(
         [value if (value := _parse_number(raw)) in valid else -1 for raw in raw_values]
@@ -378,6 +381,8 @@ def _codes(values, valid):
 
 
 def _observe_chunk(frame, geography_column, people):
+    import pandas as pd
+
     geo_codes, geographies = pd.factorize(frame[geography_column], sort=False)
     age = _codes(frame["AGEGRP"], range(1, 14))
     adult = (age >= 3) & (age <= 13)

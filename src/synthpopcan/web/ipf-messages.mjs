@@ -64,11 +64,7 @@ export const IPF_MESSAGE_IDS = {
   "Fitted population total": "web.ipfui.m058",
   "Estimated artifact size": "web.ipfui.m059",
   "Workspace capacity": "web.ipfui.m060",
-  "Enough disk space": "web.ipfui.m061",
-  "Insufficient disk space": "web.ipfui.m062",
   Converged: "web.ipfui.m063",
-  Yes: "web.ipfui.m064",
-  No: "web.ipfui.m065",
   Iterations: "web.ipfui.m066",
   "Maximum absolute error": "web.ipfui.m067",
 };

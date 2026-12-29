@@ -129,7 +129,7 @@ test("turns IPF and model preflight payloads into diagnostics", () => {
     ["Compact output rows", 4],
     ["Fitted population total", 100],
     ["Estimated artifact size", "1.5 KB"],
-    ["Workspace capacity", "Insufficient disk space"],
+    ["Workspace capacity", "Insufficient disk space", "web.ipfui.m062"],
   ]);
   assert.deepEqual(ipf.problems, [
     "sex is missing",
@@ -156,13 +156,13 @@ test("turns IPF and model preflight payloads into diagnostics", () => {
   });
   assert.deepEqual(model, [
     ["Package", "Demo linked model"],
-    ["Publishable candidate", "Yes"],
-    ["Privacy review", "Safe synthetic demo"],
+    ["Publishable candidate", "Yes", "web.ipfui.m064"],
+    ["Privacy review", "Safe synthetic demo", "web.modelui.safedemo"],
     ["Supported conditions", "geo"],
     ["Requested households", 10],
     ["Planning storage allowance", "512 B"],
     ["Storage estimate basis", "bounded estimate"],
-    ["Workspace capacity", "Enough disk space"],
+    ["Workspace capacity", "Enough disk space", "web.ipfui.m061"],
   ]);
 });
 
@@ -179,7 +179,7 @@ test("describes each durable result workflow without DOM state", () => {
   assert.equal(ipf.intro, null);
   assert.equal(ipf.showSecondaryPreview, false);
   assert.deepEqual(ipf.previews, [["primary", "weights"]]);
-  assert.deepEqual(ipf.diagnostics[0], ["Converged", "Yes"]);
+  assert.deepEqual(ipf.diagnostics[0], ["Converged", "Yes", "web.ipfui.m064"]);
 
   const model = runResultView({
     workflow: "model",
@@ -195,7 +195,11 @@ test("describes each durable result workflow without DOM state", () => {
     ["primary", "households"],
     ["secondary", "persons"],
   ]);
-  assert.deepEqual(model.diagnostics.at(-1), ["Package", "Prepared linked model"]);
+  assert.deepEqual(model.diagnostics.at(-1), [
+    "Package",
+    "Prepared linked model",
+    "web.modelui.m031",
+  ]);
 
   const smallArea = runResultView({
     workflow: "small_area",
@@ -216,22 +220,34 @@ test("describes each durable result workflow without DOM state", () => {
       calibration_mode: "integerized",
     },
   });
-  assert.match(smallArea.warning, /1 geographies did not converge/);
+  assert.match(smallArea.warning, /1 geography did not converge/);
   assert.deepEqual(smallArea.diagnostics[5], [
     "Largest residual",
     "0.5 in 001 · tenure · tenure=owner",
+    "web.smallarea.residual",
+    { error: 0.5, location: "001 · tenure · tenure=owner" },
   ]);
   assert.deepEqual(smallArea.diagnostics[6], [
     "Realized maximum error",
     "Not reported",
+    "web.smallarea.dynamic027",
   ]);
 });
 
 test("formats workbench labels and fallback descriptions", () => {
-  assert.equal(describeResidual(null), "None above tolerance");
-  assert.equal(
+  assert.deepEqual(describeResidual(null), [
+    "Largest residual",
+    "None above tolerance",
+    "web.smallarea.dynamic028",
+  ]);
+  assert.deepEqual(
     describeResidual({ abs_error: 1, geography: "002", margin: "size" }),
-    "1 in 002 · size",
+    [
+      "Largest residual",
+      "1 in 002 · size",
+      "web.smallarea.residual",
+      { error: 1, location: "002 · size" },
+    ],
   );
   assert.equal(formatBytes(10_240), "10 KB");
   assert.equal(fileLabel(null), "Choose one CSV.");
@@ -239,4 +255,31 @@ test("formats workbench labels and fallback descriptions", () => {
   assert.equal(workflowTitle("ipf"), "IPF from margin tables");
   assert.equal(workflowTitle("model"), "Generate from a prepared model");
   assert.equal(workflowTitle("small_area"), "Small-area linked synthesis");
+});
+
+test("model diagnostics only translate generated fallback values", () => {
+  const diagnostics = (status, conditions) =>
+    modelPreflightItems({
+      model_diagnostics: {
+        name: "Prepared linked model",
+        privacy: { review_status: status, safe_demo: false },
+        conditions,
+      },
+      estimate: { households: 1, output_bytes: 64, enough_disk: true },
+    });
+  const supplied = diagnostics("Recorded", ["None"]);
+  assert.deepEqual(supplied[0], ["Package", "Prepared linked model"]);
+  assert.deepEqual(supplied[2], ["Privacy review", "Recorded"]);
+  assert.deepEqual(supplied[3], ["Supported conditions", "None"]);
+  const generated = diagnostics(null, []);
+  assert.deepEqual(generated[2], [
+    "Privacy review",
+    "Recorded",
+    "web.modelui.recorded",
+  ]);
+  assert.deepEqual(generated[3], [
+    "Supported conditions",
+    "None",
+    "web.modelui.noconditions",
+  ]);
 });

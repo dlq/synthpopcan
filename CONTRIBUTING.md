@@ -60,6 +60,13 @@ columnar readers. Ordinary installations keep the reference paths; the clean
 wheel smoke checks that these dependencies remain optional. CI exercises the
 extra in the Python 3.11–3.15 jobs.
 
+For a test-only environment, use the same group as the Python matrix.
+The default `dev` group includes `test` and adds the quality and build tools.
+
+```bash
+uv run --locked --no-dev --group test --extra performance python scripts/test_runner.py full
+```
+
 The coverage tooling uses scoped npm `overrides` for patched `glob`,
 `minimatch`, and `cross-spawn` versions. These address recent advisories for
 [glob ignore patterns](https://github.com/advisories/GHSA-qxr8-q827-836c),

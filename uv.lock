@@ -1994,6 +1994,13 @@ docs = [
 profiling = [
     { name = "scalene" },
 ]
+test = [
+    { name = "httpx" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "ruff" },
+    { name = "scikit-learn" },
+]
 
 [package.group-requires-python]
 docs = ">=3.13"
@@ -2036,6 +2043,13 @@ docs = [
     { name = "sphinx-copybutton", marker = "python_full_version >= '3.13'", specifier = ">=0.5.2" },
 ]
 profiling = [{ name = "scalene", specifier = ">=2.2" }]
+test = [
+    { name = "httpx", specifier = ">=0.28.1" },
+    { name = "pytest", specifier = ">=8.0" },
+    { name = "pytest-cov", specifier = ">=7.1.0" },
+    { name = "ruff", specifier = ">=0.16.1" },
+    { name = "scikit-learn", specifier = ">=1.9.0" },
+]
 
 [[package]]
 name = "threadpoolctl"

@@ -5,7 +5,7 @@ Created: 2026-08-19\
 Last updated: 2026-12-29\
 Target: bounded `1.x` feature releases with patch releases as needed\
 Next action: arrange human Canadian French review, then verify the reviewed build.
-Keep the five proposed controls in validation and continue dependency review.\
+Keep the five proposed controls in validation and verify the smaller CI environments.\
 Roadmap: [PLANS.md](../PLANS.md) | [Plan index](README.md)
 
 ## Planning Horizon
@@ -272,7 +272,7 @@ Patch releases continue independently when warranted.
 | 2 | Prepared municipal fitting | [Matched duplicate removal](../docs/records/matched-duplicate-removal-2026-12-29.md) is available for prepared inputs. The [Atlantic pilot](../docs/records/atlantic-owner-support-2026-12-29.md) recovered six-person owners before allocating draws. | Keep wider generation experimental. Independently check large-household child composition, language and rental support. |
 | 2 | Next control family | The [five candidate reviews](#control-decisions-on-2026-12-29) are complete. The [regional evidence](2026-08-01-expanded-small-area-controls.md#next-regional-pilot) remains research. | Resolve place-of-birth reconciliation before the next independent pilot. Keep the 1.3.0 statistical deferrals separate from localization. |
 | 2 | Remaining web localization (`1.4.0`) | Review `1.3.0` coverage and maintenance evidence; inventory remaining supported surfaces and define PR-sized slices | Complete the explicitly inventoried, human-reviewed web scope. Generated maps, reports, CLI, and public documentation are not included by implication. |
-| 2 | Dependency rationalization | `DEP-01` inventories and measures dependencies, including SciPy with and without support augmentation; `DEP-02` applies separately reviewed changes | Work independently when capacity permits; retain current dependencies unless evidence supports a change. Do not block a release solely for this review. |
+| 2 | Dependency rationalization | [Inventory and matched trials](../docs/records/dependency-review-2026-12-29.md) complete. `DEP-02` defers expensive imports and narrows test installations. | Check hosted CI for the supported Python matrix. Keep SciPy optional. This review has no independent release gate. |
 | 3 | Additional controls (`1.5.0` scenario) | Learn from the first reviewed family and completed web work; choose a bounded next family and prepare per-family slices | Prioritize useful, directly sourced controls and defer unsupported or approximate families rather than bundling all candidates. |
 | 3 | Validation and uncertainty (`1.6.0` scenario) | A named use and reviewed model profile precede a held-out scorecard; a bounded multiple-realization study follows if useful | Choose a measurable question, reproducible inputs and decision thresholds before implementation; avoid broad statistical or privacy guarantees. |
 | 4 | Family entities, placement, richer profiles, adapters and other research | Require their individual source, privacy, use-case, contract, or consumer triggers | Keep as separately activated work, not implicit requirements of `1.3.0`–`1.6.0`. |

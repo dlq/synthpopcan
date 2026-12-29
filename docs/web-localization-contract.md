@@ -1,8 +1,10 @@
 # Web Localization Contract for 1.2.0
 
-Status: the browser presentation runtime, draft catalogue skeleton, distribution
-checks, and scoped literal guard are implemented. No French message is yet
-declared reviewed; most web text remains English.
+The `1.2.0` foundation includes the browser presentation runtime, distribution
+checks and scoped literal guard. The development version has
+[317 draft French messages](records/web-french-audit-2026-12-29.md) for
+navigation, run history, IPF, model generation and small-area workflows.
+Human review and verification of the reviewed distribution are pending.
 
 The scope is the local-web client. CLI and public-documentation localization
 are deferred. The [role review](records/localization-role-review-2026-11-14.md)

@@ -19,10 +19,6 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Protocol
 
-import uvicorn
-
-from synthpopcan.webapi import create_web_app
-
 DEFAULT_WORKSPACE = Path("runs")
 
 
@@ -41,6 +37,10 @@ class UvicornWebAppServer:
     """Compatibility wrapper exposing the previous local-server lifecycle."""
 
     def __init__(self, host: str, port: int, *, workspace: Path) -> None:
+        import uvicorn
+
+        from synthpopcan.webapi import create_web_app
+
         app = create_web_app(
             static_root=get_webapp_root(),
             workspace=workspace,

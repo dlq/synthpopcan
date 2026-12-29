@@ -47,6 +47,18 @@ export function parseConditions(value) {
   return conditions;
 }
 
+// Only application-authored values carry a message ID. A source label such
+// as "None" or "Recorded" must stay intact, even after switching languages.
+function workspaceCapacity(estimate) {
+  return estimate.enough_disk
+    ? ["Workspace capacity", "Enough disk space", "web.ipfui.m061"]
+    : ["Workspace capacity", "Insufficient disk space", "web.ipfui.m062"];
+}
+
+function yesNo(label, value) {
+  return value ? [label, "Yes", "web.ipfui.m064"] : [label, "No", "web.ipfui.m065"];
+}
+
 export function ipfPreflightView(preflight) {
   const diagnostics = preflight.input_diagnostics;
   const estimate = preflight.estimate;
@@ -61,10 +73,7 @@ export function ipfPreflightView(preflight) {
       ["Compact output rows", estimate.compact_output_rows],
       ["Fitted population total", estimate.population_total],
       ["Estimated artifact size", formatBytes(estimate.output_bytes)],
-      [
-        "Workspace capacity",
-        estimate.enough_disk ? "Enough disk space" : "Insufficient disk space",
-      ],
+      workspaceCapacity(estimate),
     ],
     problems: [
       ...diagnostics.dimensions
@@ -158,22 +167,22 @@ export function presentIpfProblems(diagnostics, translate) {
 
 export function modelPreflightItems(preflight) {
   const model = preflight.model_diagnostics;
+  const { review_status, safe_demo, publishable_candidate } = model.privacy;
   return [
     ["Package", model.name],
-    ["Publishable candidate", model.privacy.publishable_candidate ? "Yes" : "No"],
-    [
-      "Privacy review",
-      model.privacy.review_status ||
-        (model.privacy.safe_demo ? "Safe synthetic demo" : "Recorded"),
-    ],
-    ["Supported conditions", model.conditions.join(", ") || "None"],
+    yesNo("Publishable candidate", publishable_candidate),
+    review_status
+      ? ["Privacy review", review_status]
+      : safe_demo
+        ? ["Privacy review", "Safe synthetic demo", "web.modelui.safedemo"]
+        : ["Privacy review", "Recorded", "web.modelui.recorded"],
+    model.conditions.length
+      ? ["Supported conditions", model.conditions.join(", ")]
+      : ["Supported conditions", "None", "web.modelui.noconditions"],
     ["Requested households", preflight.estimate.households],
     ["Planning storage allowance", formatBytes(preflight.estimate.output_bytes)],
     ["Storage estimate basis", preflight.estimate.storage_basis],
-    [
-      "Workspace capacity",
-      preflight.estimate.enough_disk ? "Enough disk space" : "Insufficient disk space",
-    ],
+    workspaceCapacity(preflight.estimate),
   ];
 }
 
@@ -188,11 +197,12 @@ export function runResultView(run) {
       diagnostics: [
         ["Generated households", run.summary.generated_households],
         ["Generated persons", run.summary.generated_persons],
-        [
-          "Linked validation",
-          run.summary.linked_validation_passed ? "Passed" : "Failed",
-        ],
-        ["Package", run.summary.package?.name || "Prepared linked model"],
+        run.summary.linked_validation_passed
+          ? ["Linked validation", "Passed", "web.modelui.m029"]
+          : ["Linked validation", "Failed", "web.modelui.m030"],
+        run.summary.package?.name
+          ? ["Package", run.summary.package.name]
+          : ["Package", "Prepared linked model", "web.modelui.m031"],
       ],
       previews: [
         ["primary", "households"],
@@ -213,11 +223,10 @@ export function runResultView(run) {
         ["Target geographies", run.summary.total_geographies],
         ["Non-converged geographies", run.summary.non_converged_count],
         ["Maximum absolute error", run.summary.max_abs_error],
-        ["Largest residual", describeResidual(run.summary.largest_residuals?.[0])],
-        [
-          "Realized maximum error",
-          run.summary.realized_max_abs_error ?? "Not reported",
-        ],
+        describeResidual(run.summary.largest_residuals?.[0]),
+        run.summary.realized_max_abs_error == null
+          ? ["Realized maximum error", "Not reported", "web.smallarea.dynamic027"]
+          : ["Realized maximum error", run.summary.realized_max_abs_error],
         ["Calibration mode", run.summary.calibration_mode],
       ],
       previews: [
@@ -226,7 +235,7 @@ export function runResultView(run) {
       ],
       warning:
         run.summary.non_converged_count > 0
-          ? `${run.summary.non_converged_count} geographies did not converge. Review report.json and the largest residual before using the output.`
+          ? `${run.summary.non_converged_count} ${run.summary.non_converged_count === 1 ? "geography" : "geographies"} did not converge. Review report.json and the largest residual before using the output.`
           : null,
     };
   }
@@ -236,7 +245,7 @@ export function runResultView(run) {
     secondaryPreviewHeading: null,
     showSecondaryPreview: false,
     diagnostics: [
-      ["Converged", run.summary.converged ? "Yes" : "No"],
+      yesNo("Converged", run.summary.converged),
       ["Iterations", run.summary.iterations],
       ["Maximum absolute error", run.summary.max_abs_error],
       ["Seed records", run.summary.seed_records],
@@ -247,11 +256,18 @@ export function runResultView(run) {
 }
 
 export function describeResidual(residual) {
-  if (!residual) return "None above tolerance";
+  if (!residual)
+    return ["Largest residual", "None above tolerance", "web.smallarea.dynamic028"];
   const categories = Object.entries(residual.categories ?? {})
     .map(([key, value]) => `${key}=${value}`)
     .join(", ");
-  return `${residual.abs_error} in ${residual.geography} · ${residual.margin}${categories ? ` · ${categories}` : ""}`;
+  const location = `${residual.geography} · ${residual.margin}${categories ? ` · ${categories}` : ""}`;
+  return [
+    "Largest residual",
+    `${residual.abs_error} in ${location}`,
+    "web.smallarea.residual",
+    { error: residual.abs_error, location },
+  ];
 }
 
 export function workflowTitle(workflow) {

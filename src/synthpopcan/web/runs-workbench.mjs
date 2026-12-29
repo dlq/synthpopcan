@@ -43,6 +43,12 @@ function translateOwned(id, fallback, params = {}) {
   return !result || result === "Message unavailable." ? fallback : result;
 }
 
+function bindMessage(element, text, id, params) {
+  if (id) localizedViews.set(element, { id, text, params });
+  else localizedViews.delete(element);
+  element.textContent = id ? translateOwned(id, text, params) : text;
+}
+
 function setOwnedText(element, text) {
   const id = Object.hasOwn(SMALL_AREA_MESSAGE_IDS, text)
     ? SMALL_AREA_MESSAGE_IDS[text]
@@ -51,9 +57,7 @@ function setOwnedText(element, text) {
       : Object.hasOwn(IPF_MESSAGE_IDS, text)
         ? IPF_MESSAGE_IDS[text]
         : null;
-  if (id) localizedViews.set(element, { id, text });
-  else localizedViews.delete(element);
-  element.textContent = id ? translateOwned(id, text) : text;
+  bindMessage(element, text, id);
 }
 
 export function bindRunsWorkbench(bootstrap, localization) {
@@ -396,7 +400,7 @@ async function checkModelPreflight(state) {
     showMessage(
       preflight.ready
         ? "Model preflight passed. Provenance and privacy metadata are recorded."
-        : "Model preflight found a blocking scale problem.",
+        : "Insufficient disk space. Free up space or request fewer households and try again.",
       preflight.ready ? "success" : "error",
     );
   } catch (error) {
@@ -659,17 +663,9 @@ async function showSucceededRun(run, isCurrent) {
   if (view.warning) {
     showMessage("", "warning");
     const element = document.querySelector("#workbench-message");
-    const presentation = {
-      id: "web.smallarea.warning",
-      text: view.warning,
-      params: { count: run.summary.non_converged_count },
-    };
-    localizedViews.set(element, presentation);
-    element.textContent = translateOwned(
-      presentation.id,
-      presentation.text,
-      presentation.params,
-    );
+    bindMessage(element, view.warning, "web.smallarea.warning", {
+      count: run.summary.non_converged_count,
+    });
   }
   setOwnedText(
     document.querySelector("#results-intro"),
@@ -743,26 +739,12 @@ function renderPreview(element, preview) {
 
 function renderDiagnostics(element, items) {
   element.replaceChildren();
-  for (const [label, value] of items) {
+  for (const [label, value, id, params] of items) {
     const card = document.createElement("div");
     const term = document.createElement("strong");
     setOwnedText(term, label);
     const detail = document.createElement("span");
-    const displayValue = String(value ?? "—");
-    if (
-      [
-        "Workspace capacity",
-        "Converged",
-        "Publishable candidate",
-        "Linked validation",
-        "Realized maximum error",
-        "Largest residual",
-      ].includes(label)
-    ) {
-      setOwnedText(detail, displayValue);
-    } else {
-      detail.textContent = displayValue;
-    }
+    bindMessage(detail, String(value ?? "—"), id, params);
     card.append(term, detail);
     element.append(card);
   }
@@ -784,13 +766,7 @@ function setRunHeading(kicker, title, status, workflow = "ipf", runId = null) {
   if (runId === null) {
     setOwnedText(kickerElement, kicker);
   } else {
-    const view = {
-      id: "web.run.identifier",
-      text: `Run ${runId}`,
-      params: { id: runId },
-    };
-    localizedViews.set(kickerElement, view);
-    kickerElement.textContent = translateOwned(view.id, view.text, view.params);
+    bindMessage(kickerElement, `Run ${runId}`, "web.run.identifier", { id: runId });
   }
   setOwnedText(document.querySelector("#run-title"), title);
   const steps = document.querySelector("#run-steps");

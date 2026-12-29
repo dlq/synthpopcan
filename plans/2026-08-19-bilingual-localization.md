@@ -209,7 +209,7 @@ After `npm ci`, generate a fresh worksheet from the repository root. The
 catalogue, literal and coverage checks must pass before export.
 
 ```sh
-uv run --locked python scripts/check_web_localization.py --review-csv runs/1.3-fr-review/web-fr-CA.csv
+uv run --locked --no-dev python scripts/check_web_localization.py --review-csv runs/1.3-fr-review/web-fr-CA-core-review-1.csv
 ```
 
 Use a new filename for each export to preserve work in progress. Open the
@@ -217,12 +217,10 @@ UTF-8 CSV with text wrapping enabled. Each row pairs a draft ID and catalogue
 revision with both languages. A blank French cell needs a translation.
 
 1. Compare each message in context using the
-   [terminology list](../docs/records/core-web-localization-baseline-2026-11-21.md#terminology-for-human-review)
+   [draft audit and terminology decisions](../docs/records/web-french-audit-2026-12-29.md)
    and the web client. Source references are hints relative to
    `src/synthpopcan/web/`. Check dynamic prefixes against the triggering
    condition. Investigate missing references before claiming coverage.
-   In `small-area-preview-1`, `web.smallarea.dynamic013` duplicates the wording
-   of `web.smallarea.extra002`, which the model chooser uses.
 1. Check accessible labels, help, error recovery, privacy, limitations and
    source attribution. Preserve named placeholders and opaque values.
    Review each plural form, including French `many`, before approving a row.
@@ -234,11 +232,19 @@ The CSV does not update translations, review metadata or coverage. Verify
 the revision and exact wording before recording an approval in the catalogue.
 Keep the distribution and coverage checks in `I18N13-08` separate.
 
-### Distribution rehearsal on 2026-12-29
+### Draft audit on 2026-12-29
+
+The `core-review-1` export contains 317 French drafts with source references
+and blank review fields. Four duplicate entries were consolidated and four
+previously hard-coded diagnostics are now included. The worksheet is ready
+for a named reviewer. Both human approval and verification of the approved
+build remain open.
+
+### Earlier distribution rehearsal on 2026-12-29
 
 The first worksheet exported all 317 draft messages at revision
 `small-area-preview-1`. There were 309 IDs with literal references, seven
-with dynamic references and the one unbound duplicate identified above.
+with dynamic references and the unbound duplicate `web.smallarea.dynamic013`.
 No message has been approved through this export.
 
 For the pre-review check, build the wheel from the source distribution

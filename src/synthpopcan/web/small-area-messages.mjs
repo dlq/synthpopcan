@@ -102,8 +102,6 @@ export const SMALL_AREA_MESSAGE_IDS = {
   "Largest residual": "web.smallarea.dynamic024",
   "Realized maximum error": "web.smallarea.dynamic025",
   "Calibration mode": "web.smallarea.dynamic026",
-  "Not reported": "web.smallarea.dynamic027",
-  "None above tolerance": "web.smallarea.dynamic028",
-  "Workspace capacity": "web.smallarea.extra001",
+  "Workspace capacity": "web.ipfui.m060",
   "No premade model selected": "web.smallarea.extra003",
 };

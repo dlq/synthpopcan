@@ -34,6 +34,9 @@ test("language selector works with the keyboard and updates shared accessibility
     page.getByRole("region", { name: "Espace de travail des exécutions" }),
   ).toBeVisible();
   await expect(page.locator("#run-status")).toHaveText("Brouillon");
+  await expect(page.locator("#web-locale-notice")).toContainText(
+    "Version française provisoire",
+  );
   await page.keyboard.press("Tab");
   await expect(page.locator("#new-run")).toBeFocused();
   await page.reload();
@@ -193,7 +196,7 @@ test("IPF presentation switches languages without changing the completed run", a
   await page.locator("#web-locale").selectOption("fr-CA");
   await expect(page.locator("#fit-diagnostics")).toContainText("Convergence atteinte");
   await expect(page.locator("#progress-events")).toContainText(
-    "Processus de travail démarré",
+    "Processus de calcul démarré",
   );
   await expect(page.locator("#progress-events")).toContainText("Exécution terminée");
   await expect(page.locator("#run-artifacts a").first()).toContainText("Télécharger");
@@ -552,10 +555,10 @@ test("durable IPF preflight blocks incompatible inputs", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Start run" })).toBeDisabled();
   await page.locator("#web-locale").selectOption("fr-CA");
   await expect(page.locator("#workbench-message")).toContainText(
-    "catégories de contrôle absentes : old",
+    "catégories de contrôle absentes des données initiales : old",
   );
   await expect(page.locator("#workbench-message")).toContainText(
-    "catégories initiales inutilisées : young",
+    "catégories des données initiales absentes des contrôles : young",
   );
   await expect(page.locator("#workbench-message")).toContainText(
     "aucun enregistrement initial correspondant à age=old",
@@ -636,14 +639,16 @@ test("missing seed columns are explained without interpreting source labels as H
   await page.locator("#upload-inputs").click();
   await page.locator("#check-preflight").click();
   await expect(page.locator("#workbench-message")).toContainText(
-    "colonne initiale pour la dimension <img> est absente",
+    "colonne de la dimension <img> manque dans les données initiales",
   );
   await expect(page.locator("#workbench-message img")).toHaveCount(0);
   await expect(page.locator("#start-run")).toBeDisabled();
   await page.locator('[data-go-step="configure"]').click();
   await page.locator(".advanced-options summary").click();
   await page.locator("#ipf-max-iterations").fill("99");
-  await expect(page.locator("#workbench-message")).toContainText("entrées ont changé");
+  await expect(page.locator("#workbench-message")).toContainText(
+    "données d’entrée ont changé",
+  );
   await page.locator("#web-locale").selectOption("en-CA");
   await expect(page.locator("#workbench-message")).toContainText("Inputs changed");
 });
@@ -677,7 +682,7 @@ test("model generation switches locale while preserving model data and results",
   await page.locator("#web-locale").selectOption("fr-CA");
   await page.locator("#start-model-workflow").click();
   await expect(page.locator("#run-subtitle")).toContainText(
-    "ménages et des personnes liés",
+    "ménages et les personnes qui les composent",
   );
   await expect(page.locator("#check-model-preflight")).toContainText(
     "Vérifier le modèle",
@@ -696,7 +701,9 @@ test("model generation switches locale while preserving model data and results",
   await expect(page.locator("#workbench-message")).toContainText("paires nom=valeur");
   await page.locator("#run-model-conditions").fill("geo=Demo North");
   await page.locator("#check-model-preflight").click();
-  await expect(page.locator("#preflight-results")).toContainText("Candidat publiable");
+  await expect(page.locator("#preflight-results")).toContainText(
+    "Modèle proposé pour publication",
+  );
   await page.locator('[data-go-step="configure"]').click();
   await expect(page.locator("#run-model-select")).toBeVisible();
   await expect(page.locator("#run-model-select option:checked")).toHaveText(
@@ -1084,7 +1091,14 @@ test("small-area non-convergence warnings rerender without changing summary data
       total_geographies: 2,
       non_converged_count: 2,
       max_abs_error: 1,
-      largest_residuals: [],
+      largest_residuals: [
+        {
+          abs_error: 0.0000123,
+          geography: "001",
+          margin: "age",
+          categories: { group: "None" },
+        },
+      ],
       calibration_mode: "ipu",
     },
     artifacts: [],
@@ -1102,6 +1116,13 @@ test("small-area non-convergence warnings rerender without changing summary data
   );
   await expect(page.locator("#fit-diagnostics")).toContainText(
     "Régions sans convergence",
+  );
+  await expect(page.locator("#fit-diagnostics")).toContainText(
+    "0,0000123 dans 001 · age · group=None",
+  );
+  await page.locator("#web-locale").selectOption("en-CA");
+  await expect(page.locator("#fit-diagnostics")).toContainText(
+    "0.0000123 in 001 · age · group=None",
   );
   expect(run.summary.non_converged_count).toBe(2);
 });
@@ -1320,7 +1341,7 @@ test("small-area interruption and restart failures switch languages", async ({
   );
   await page.locator("#restart-run").click();
   await expect(page.locator("#workbench-message")).toContainText(
-    "capacité de l’espace de travail est insuffisante",
+    "espace disque disponible est insuffisant",
   );
   await page.locator("#web-locale").selectOption("en-CA");
   await expect(page.locator("#workbench-message")).toContainText(

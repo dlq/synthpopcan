@@ -164,7 +164,10 @@ function renderEntry(entry, grammarLocale, displayLocale, params) {
       const value = params[token.name];
       switch (entry.parameters[token.name]) {
         case "number":
-          return new Intl.NumberFormat(displayLocale, {}).format(value);
+          // Three default decimal places would render small residuals as zero.
+          return new Intl.NumberFormat(displayLocale, {
+            maximumSignificantDigits: 17,
+          }).format(value);
         case "date":
           return new Intl.DateTimeFormat(displayLocale, {
             timeZone: "UTC",

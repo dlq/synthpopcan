@@ -257,10 +257,10 @@ def main() -> None:
             "untranslated_surface_groups": 4,
         },
         "untranslated_surfaces": [
-            "web HTML outside the shared shell and language selector",
-            "web workflows outside the shared run list",
-            "unknown and parameterized server messages",
-            "generated reports and maps",
+            "unrecognized server details, worker exceptions and legacy events",
+            "source data, model metadata and third-party attribution",
+            "reproduction commands, raw diagnostics and machine identifiers",
+            "generated reports and standalone maps",
         ],
         "note": "Draft translations are a preview and are not reviewed coverage.",
     }

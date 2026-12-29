@@ -1,7 +1,7 @@
 {
   "schema_version": "synthpopcan-web-messages-v1",
   "locale": "en-CA",
-  "revision": "small-area-preview-1",
+  "revision": "core-review-1",
   "messages": {
     "web.language.label": {
       "kind": "text",
@@ -16,7 +16,7 @@
     "web.language.coverage": {
       "kind": "text",
       "parameters": {},
-      "value": "Language preview: most content remains in English.",
+      "value": "French preview. Some content remains in English.",
       "provenance": {
         "kind": "project",
         "source_id": "web.language.coverage",
@@ -1341,7 +1341,7 @@
     "web.modelui.m015": {
       "kind": "text",
       "parameters": {},
-      "value": "Model preflight found a blocking scale problem.",
+      "value": "Insufficient disk space. Free up space or request fewer households and try again.",
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m015",
@@ -1508,16 +1508,6 @@
         "review": "draft"
       }
     },
-    "web.modelui.m032": {
-      "kind": "text",
-      "parameters": {},
-      "value": "Premade models unavailable",
-      "provenance": {
-        "kind": "project",
-        "source_id": "web.modelui.m032",
-        "review": "draft"
-      }
-    },
     "web.modelui.m033": {
       "kind": "text",
       "parameters": {},
@@ -1565,16 +1555,6 @@
       "provenance": {
         "kind": "project",
         "source_id": "web.modelui.m037",
-        "review": "draft"
-      }
-    },
-    "web.modelui.m038": {
-      "kind": "text",
-      "parameters": {},
-      "value": "Review parsed records, control margins, expected output, and workspace capacity before starting.",
-      "provenance": {
-        "kind": "project",
-        "source_id": "web.modelui.m038",
         "review": "draft"
       }
     },
@@ -1694,7 +1674,7 @@
     "web.model.error.unknown": {
       "kind": "text",
       "parameters": {},
-      "value": "The selected model is unavailable. Refresh the catalogue and choose a model.",
+      "value": "The selected model is unavailable. Refresh the page and choose a catalogue model.",
       "provenance": {
         "kind": "project",
         "source_id": "web.model.error.unknown",
@@ -2544,16 +2524,6 @@
         "review": "draft"
       }
     },
-    "web.smallarea.dynamic013": {
-      "kind": "text",
-      "parameters": {},
-      "value": "Choose a prepared model",
-      "provenance": {
-        "kind": "project",
-        "source_id": "web.smallarea.dynamic013",
-        "review": "draft"
-      }
-    },
     "web.smallarea.dynamic014": {
       "kind": "text",
       "parameters": {},
@@ -2701,16 +2671,6 @@
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.dynamic028",
-        "review": "draft"
-      }
-    },
-    "web.smallarea.extra001": {
-      "kind": "text",
-      "parameters": {},
-      "value": "Workspace capacity",
-      "provenance": {
-        "kind": "project",
-        "source_id": "web.smallarea.extra001",
         "review": "draft"
       }
     },
@@ -3201,6 +3161,49 @@
       "provenance": {
         "kind": "project",
         "source_id": "web.smallarea.runblocked",
+        "review": "draft"
+      }
+    },
+    "web.modelui.safedemo": {
+      "kind": "text",
+      "parameters": {},
+      "value": "Safe synthetic demo",
+      "provenance": {
+        "kind": "project",
+        "source_id": "web.modelui.safedemo",
+        "review": "draft"
+      }
+    },
+    "web.modelui.recorded": {
+      "kind": "text",
+      "parameters": {},
+      "value": "Recorded",
+      "provenance": {
+        "kind": "project",
+        "source_id": "web.modelui.recorded",
+        "review": "draft"
+      }
+    },
+    "web.modelui.noconditions": {
+      "kind": "text",
+      "parameters": {},
+      "value": "None",
+      "provenance": {
+        "kind": "project",
+        "source_id": "web.modelui.noconditions",
+        "review": "draft"
+      }
+    },
+    "web.smallarea.residual": {
+      "kind": "text",
+      "parameters": {
+        "error": "number",
+        "location": "text"
+      },
+      "value": "{error} in {location}",
+      "provenance": {
+        "kind": "project",
+        "source_id": "web.smallarea.residual",
         "review": "draft"
       }
     }

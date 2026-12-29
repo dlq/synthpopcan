@@ -15,7 +15,8 @@ export const MODEL_MESSAGE_IDS = {
   "Checking package provenance, privacy, and output scale…": "web.modelui.m013",
   "Model preflight passed. Provenance and privacy metadata are recorded.":
     "web.modelui.m014",
-  "Model preflight found a blocking scale problem.": "web.modelui.m015",
+  "Insufficient disk space. Free up space or request fewer households and try again.":
+    "web.modelui.m015",
   Package: "web.modelui.m016",
   "Publishable candidate": "web.modelui.m017",
   "Privacy review": "web.modelui.m018",
@@ -30,17 +31,11 @@ export const MODEL_MESSAGE_IDS = {
   "Generated households": "web.modelui.m026",
   "Generated persons": "web.modelui.m027",
   "Linked validation": "web.modelui.m028",
-  Passed: "web.modelui.m029",
-  Failed: "web.modelui.m030",
-  "Prepared linked model": "web.modelui.m031",
-  "Premade models unavailable": "web.modelui.m032",
   "Downloading and verifying model…": "web.modelui.m033",
   "Removing model…": "web.modelui.m034",
   "Model downloaded, verified, and ready for durable Python runs.": "web.modelui.m035",
   "Downloaded model removed from the local cache.": "web.modelui.m036",
   "The model was not present in the local cache.": "web.modelui.m037",
-  "Review parsed records, control margins, expected output, and workspace capacity before starting.":
-    "web.modelui.m038",
   "Review model provenance, privacy, supported conditions, and workspace capacity before starting.":
     "web.modelui.m039",
   "Generate linked households and people from a prepared model.":
