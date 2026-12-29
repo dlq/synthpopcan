@@ -98,7 +98,7 @@ class CopyModel:
     constraints: Sequence[Constraint]
     reconstruct: Callable[[np.ndarray], np.ndarray]
 
-    def _check_proposal(
+    def check_proposal(
         self,
         trial: Trial,
         values: np.ndarray | None,
@@ -217,7 +217,7 @@ class CopyModel:
             trial = Trial(
                 stage, int(result.status), free, monotonic() - begin, result.fun
             )
-            trial, candidate = self._check_proposal(
+            trial, candidate = self.check_proposal(
                 trial, result.x, bounds, initial, lp.fun if reduced else None
             )
             trials.append(trial)

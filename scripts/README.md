@@ -171,8 +171,10 @@ Run the focused checks with
   and child-to-adult match indicator to `agreement_rows`. Use training
   counts by household size and tenure. Add the returned rows as soft
   deviations from zero. Keep the original counts and all hard constraints.
-- `regional_repeat_exchange.replace_repeats` searches for a duplicate-free
-  proposal for one municipality in the same offline study. Supply the
+- For matched duplicate removal use [regional fitting](../docs/small-area-reference.md#matched-duplicate-removal)
+  with the shared `child_language_match` vector. The compatibility import
+  `regional_repeat_exchange.replace_repeats` still returns a proposal
+  for one municipality in the offline study. Supply the
   prepared site and pool, verified local placements, actual counts in
   all other municipalities, and the child matching indicator. Keep all
   members linked. Before accepting any proposal check the region's

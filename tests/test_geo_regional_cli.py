@@ -60,7 +60,8 @@ def test_archive_shares_only_identical_rows_and_releases_the_stack(tmp_path, arr
     arrays["shelter"][1, -1] = np.nextafter(900.0, np.inf)
     path = tmp_path / "prepared.npz"
     np.savez_compressed(path, **arrays)
-    _, inputs = _read_region(path)
+    _, inputs, matched = _read_region(path)
+    assert matched is None
     first, second = inputs.values()
     for a, b in (
         (first.site.cells, second.site.cells),
@@ -100,13 +101,14 @@ def test_default_publishes_in_input_order_and_reports_error(
     np.savez_compressed(path, **arrays)
     result = invoke(path)
     assert result.exit_code == 0, result.output
-    assert calls == [{"repair": True, "seconds": 25}]
+    assert calls == [{"repair": True, "seconds": 25, "child_language_match": None}]
     assert "Cross-area repeats: 0 to 0" in result.output
     assert "mean 0.000" in result.output
     assert "maximum 0.000" in result.output
     out = tmp_path / "out"
     report = json.loads((out / "report.json").read_text())
     assert report["renter_error_pp"]["n"] == 2
+    assert report["duplicate_removal"]["status"] == "already_unique"
     receipt = json.loads((out / "preparation.json").read_text())
     assert (
         receipt["inputs"][0]["sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
@@ -129,9 +131,10 @@ def test_default_publishes_in_input_order_and_reports_error(
 def test_municipal_only_and_missing_comparisons(
     tmp_path, arrays, monkeypatch, output_format
 ):
-    def fit(inputs, *, repair, seconds):
+    def fit(inputs, *, repair, seconds, child_language_match):
         assert list(inputs) == ["Québec", "A"]
         assert not repair and seconds == 2.5
+        np.testing.assert_array_equal(child_language_match, np.ones(4, dtype=bool))
         assert inputs["A"].site.two_person_tenure == (1, 1)
         assert isinstance(inputs["A"].site.seven_renters, int)
         return SimpleNamespace(
@@ -139,6 +142,7 @@ def test_municipal_only_and_missing_comparisons(
             report={
                 "repaired": 0,
                 "retained": 2,
+                "duplicate_removal": {"status": "municipal_only"},
                 "renter_error_pp": {"n": 0},
                 "initial_usage": {"cross_area_repeats": 2},
                 "usage": {"cross_area_repeats": 2, "local_copies": 0, "peak": 2},
@@ -147,6 +151,7 @@ def test_municipal_only_and_missing_comparisons(
 
     monkeypatch.setattr("synthpopcan.regional.fit_region", fit)
     path = tmp_path / "prepared.npz"
+    arrays["child_language_match"] = np.ones(4, dtype=bool)
     np.savez(path, **arrays)
     result = invoke(
         path, "--municipal-only", "--seconds", "2.5", "--format", output_format
@@ -167,6 +172,7 @@ def test_municipal_only_and_missing_comparisons(
         ("municipalities", ["A", " "], "unique"),
         ("municipalities", [1, 2], "Unicode"),
         ("municipalities", np.array(["a", "b"], dtype=object), "no pickled objects"),
+        ("child_language_match", np.array([True], dtype=object), "no pickled objects"),
         ("weights", None, "missing"),
         ("unexpected", [0, 0], "extra"),
         ("weights", [0.1], "one row"),
@@ -191,6 +197,65 @@ def test_bad_archives_fail_before_solving(
     result = invoke(path)
     assert result.exit_code != 0 and message in result.output, result.output
     assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize(
+    "flags", [np.ones((2, 4), dtype=bool), np.ones(4), np.zeros(4, dtype=bool)]
+)
+def test_bad_roster_matches_fail_before_first_fit(tmp_path, arrays, monkeypatch, flags):
+    monkeypatch.setattr("synthpopcan.regional._initial", lambda *a: pytest.fail())
+    path = tmp_path / "bad.npz"
+    np.savez(path, child_language_match=flags, **arrays)
+    result = invoke(path, "--municipal-only")
+    assert result.exit_code != 0 and "Boolean per candidate" in result.output
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize("with_matches", [False, True])
+def test_archive_removes_duplicates_only_with_roster_matches(
+    tmp_path, arrays, monkeypatch, with_matches
+):
+    pytest.importorskip("scipy.optimize")
+    from synthpopcan import _household_solver
+
+    # Let the first search expire with two copies of one owner. The matched
+    # search uses its own real solver call and has one replacement available.
+    real = _household_solver.run_milp
+
+    def timeout(*args, **kwargs):
+        if "integrality" in kwargs:
+            return SimpleNamespace(status=1, x=None, fun=None)
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(_household_solver, "run_milp", timeout)
+    archive = {k: v[:1].copy() for k, v in arrays.items() if k != "candidate_ids"}
+    for key in ("baseline", "protected", "adult_reference"):
+        archive[key][0] = [2, 0, 0, 0]
+    archive["targets"][0] = archive["cells"][0] @ archive["baseline"][0]
+    archive["weights"][0] = [1, 1, 0, 0]
+    if with_matches:
+        archive["child_language_match"] = np.ones(4, dtype=bool)
+    path = tmp_path / "repeated.npz"
+    np.savez(path, candidate_ids=arrays["candidate_ids"], **archive)
+    result = invoke(path)
+    assert result.exit_code == 0, result.output
+    out = tmp_path / "out"
+    report = json.loads((out / "report.json").read_text())
+    summary = report["duplicate_removal"]
+    assert summary["before_usage"]["local_copies"] == 1
+    assert report["usage"]["local_copies"] == int(not with_matches)
+    with (out / "placements.csv").open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.reader(stream))[1:]
+    if with_matches:
+        assert rows == [["Québec", "01", "1"], ["Québec", "B,2", "1"]]
+        assert summary["status"] == "applied"
+        assert summary["removed"] == summary["replacements"] == 1
+        assert summary["changed_municipalities"] == 1 and report["retained"] == 0
+        assert "reduced local copies from 1 to 0" in result.output
+    else:
+        assert rows == [["Québec", "01", "2"]]
+        assert summary["status"] == "missing_child_language_match"
+        assert "Include child_language_match" in result.output
 
 
 def test_wrong_format_and_malformed_members(tmp_path, arrays):

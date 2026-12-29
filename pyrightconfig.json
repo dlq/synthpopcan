@@ -16,6 +16,7 @@
     "src/synthpopcan/_national_batch_contract.py",
     "src/synthpopcan/_regional_constraints.py",
     "src/synthpopcan/_regional_repair.py",
+    "src/synthpopcan/_regional_repeats.py",
     "src/synthpopcan/_regional_scipy.py",
     "src/synthpopcan/_runtime_schemas.py",
     "src/synthpopcan/assurance.py",

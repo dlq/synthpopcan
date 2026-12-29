@@ -106,6 +106,7 @@ MODULE_LAYERS = {
             "_municipal_fit",
             "_regional_constraints",
             "_regional_repair",
+            "_regional_repeats",
             "_regional_scipy",
             "regional",
             "_columnar_csv",

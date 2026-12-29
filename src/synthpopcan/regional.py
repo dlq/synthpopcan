@@ -21,6 +21,7 @@ from ._regional_repair import (
     rental_distance,
     reservation_headroom,
 )
+from ._regional_repeats import match_labels, replace_repeats
 
 __all__ = ["Municipality", "RegionalInput", "RegionalResult", "fit_region"]
 
@@ -33,6 +34,21 @@ class _Usage(TypedDict):
     local_copies: int
     peak: int
     sum_squared_uses: int
+
+
+class _DuplicateRemoval(TypedDict):
+    status: Literal[
+        "municipal_only",
+        "already_unique",
+        "missing_child_language_match",
+        "no_improvement",
+        "rejected",
+        "applied",
+    ]
+    before_usage: _Usage
+    removed: int
+    replacements: int
+    changed_municipalities: int
 
 
 class _RentalErrors(TypedDict):
@@ -63,6 +79,7 @@ class RegionalReport(TypedDict):
     order: list[str]
     matched_control_cells: int
     initial_usage: _Usage
+    duplicate_removal: _DuplicateRemoval
     usage: _Usage
     repaired: int
     retained: int
@@ -150,6 +167,8 @@ def _check_counts(site: Municipality) -> None:
         ):
             raise ValueError("Supply whole candidate counts from zero through seven.")
     sizes = site.cells[34:40].sum(axis=0)
+    if (sizes > 7).any():
+        raise ValueError("Limit each linked household roster to seven people.")
     size_rows = np.arange(1, 6)[:, None] == np.minimum(sizes, 5)
     if (
         not np.array_equal(site.cells[:5], size_rows)
@@ -378,7 +397,7 @@ def _repair(
     totals: list[float],
     details: Sequence[_MunicipalReport],
     seconds: float,
-) -> _Counts:
+) -> tuple[_Counts, list[float]]:
     """Freeze accepted changes and retry only when neighbours changed."""
     outstanding: list[int] = [
         i for i, row in enumerate(details) if row["initial"]["stage"] == "baseline"
@@ -404,11 +423,94 @@ def _repair(
             for i in outstanding
             if not details[i]["repaired"] and last_attempt[i] < revision
         ]
-    return current
+    return current, totals
+
+
+def _propose_distinct(
+    items: Sequence[RegionalInput],
+    starts: _Counts,
+    current: _Counts,
+    matched: NDArray[np.bool_],
+    seconds: float,
+) -> _Counts:
+    """Reserve future starts and avoid sharing any newly chosen household."""
+    proposed = current.copy()
+    pending = starts.sum(axis=0)
+    later = current.sum(axis=0)
+    used = np.zeros_like(pending)
+    for i, item in enumerate(items):
+        before = current[i]
+        pending -= starts[i]
+        later -= before
+        if before.max() > 1:
+            pool = Pool(used, pending, item.veto, item.protected)
+            proposed[i] = replace_repeats(
+                item.site, pool, before, used + later, matched, seconds=seconds
+            )
+        used += proposed[i]
+    return proposed
+
+
+def _removal_report(current: _Counts) -> _DuplicateRemoval:
+    return {
+        "status": "municipal_only",
+        "before_usage": _usage(current),
+        "removed": 0,
+        "replacements": 0,
+        "changed_municipalities": 0,
+    }
+
+
+def _remove_repeats(
+    items: Sequence[RegionalInput],
+    starts: _Counts,
+    current: _Counts,
+    totals: list[float],
+    matched: NDArray[np.bool_] | None,
+    seconds: float,
+) -> tuple[_Counts, _DuplicateRemoval]:
+    """Accept the complete set of exchanges only if no municipality loses."""
+    report = _removal_report(current)
+    before = report["before_usage"]
+    if not before["local_copies"]:
+        report["status"] = "already_unique"
+        return current, report
+    if matched is None:
+        report["status"] = "missing_child_language_match"
+        return current, report
+    proposed = _propose_distinct(items, starts, current, matched, seconds)
+    changed = np.flatnonzero((proposed != current).any(axis=1))
+    if not changed.size:
+        report["status"] = "no_improvement"
+        return current, report
+    # Later municipalities may have a different cost even for unchanged rows.
+    # Check their actual prices, not just the aggregate objective.
+    after = _usage(proposed)
+    revised = _reprice(items, starts, proposed, totals, int(changed[0]))
+    if (
+        revised is None
+        or revised[-1] >= totals[-1] - 1e-7
+        or (np.diff(revised) > np.diff(totals) + 1e-7).any()
+        or after["local_copies"] >= before["local_copies"]
+        or after["cross_area_repeats"] > before["cross_area_repeats"]
+        or after["peak"] > before["peak"]
+        or after["sum_squared_uses"] > before["sum_squared_uses"]
+    ):
+        report["status"] = "rejected"
+        return current, report
+    report["status"] = "applied"
+    report["removed"] = before["local_copies"] - after["local_copies"]
+    report["replacements"] = int(np.maximum(proposed - current, 0).sum())
+    report["changed_municipalities"] = int(changed.size)
+    return proposed, report
 
 
 def fit_region(
-    inputs: Mapping[str, RegionalInput], *, repair: bool = True, seconds: float = 25
+    inputs: Mapping[str, RegionalInput],
+    *,
+    repair: bool = True,
+    seconds: float = 25,
+    child_language_match: NDArray[np.bool_] | None = None,
 ) -> RegionalResult:
     """Fit a shared candidate pool in mapping order with regional repair by default.
 
@@ -416,13 +518,25 @@ def fit_region(
     municipality. The optional performance extra provides SciPy. The time
     limit applies to each integer call. A time limit can retain the original
     feasible households. Set repair=False to compare the municipal pass.
+
+    For matched duplicate removal, supply one Boolean per shared candidate.
+    True means every child under 15 shares a mother-tongue category with
+    someone aged 15+ in the household, including True for childless households.
     """
     inputs, starts = _prepare(inputs)
     items = list(inputs.values())
+    if child_language_match is not None:
+        match_labels(items[0].site.cells, child_language_match)
     current, totals, details = _initial(inputs, starts, seconds)
     initial = _usage(current)
-    if repair and len(items) > 1:
-        current = _repair(items, starts, current, totals, details, seconds)
+    if repair:
+        if len(items) > 1:
+            current, totals = _repair(items, starts, current, totals, details, seconds)
+        current, removal = _remove_repeats(
+            items, starts, current, totals, child_language_match, seconds
+        )
+    else:
+        removal = _removal_report(current)
     reservation_headroom(current, starts)
     errors: list[float] = []
     for item, row, detail in zip(items, current, details, strict=True):
@@ -438,6 +552,7 @@ def fit_region(
             "order": list(inputs),
             "matched_control_cells": 54 * len(items),
             "initial_usage": initial,
+            "duplicate_removal": removal,
             "usage": _usage(current),
             "repaired": sum(d["repaired"] for d in details),
             "retained": retained,

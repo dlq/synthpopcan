@@ -1620,10 +1620,12 @@ found that all 18 local repeats could be removed while preserving the
 existing child and language distributions. The
 [fresh municipal comparison](../docs/records/fresh-municipal-exchanges-2026-12-29.md)
 removed all 41 local repeats in 64 fits with 43 replacements. Cross-area
-reuse stayed at two. Evaluate matched removal as a separate step after
-regional repair. Retain a feasible start, check every reservation and
-reprice the region before accepting a change. Keep language preferences
-experimental and assess child matching separately from unanimity.
+reuse stayed at two. The [integration checks](../docs/records/matched-duplicate-removal-2026-12-29.md)
+removed all 43 local copies in a fresh CLI run and all 18 in the separate
+Prairie replay. Prepared regional fits now try matched removal after
+repair when supplied with `child_language_match`. Monitor local housing
+and education shifts even when the protected counts hold. Keep language
+preferences experimental and assess child matching separately from unanimity.
 
 Check whether a size and tenure group with zero exact-size support
 can use the existing wider owner pool before generation assigns it

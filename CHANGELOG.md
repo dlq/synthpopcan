@@ -8,6 +8,10 @@ All notable public changes to SynthPopCan are tracked here.
   in `synthpopcan geo fit-region` and `synthpopcan.regional.fit_region`.
   Report household reuse, retained starts and two-person renter-share errors.
   The municipal-only comparison remains available.
+- Add matched duplicate removal to prepared regional fits when the
+  shared `child_language_match` vector is supplied. Report the number
+  of local copies removed and households replaced. Older inputs keep
+  their existing selection behaviour.
 - Allow more substitutions in the reduced search when the starting households
   already meet the 4% objective bound. This can change which feasible households
   are selected. Share identical regional input arrays and reuse verified scores

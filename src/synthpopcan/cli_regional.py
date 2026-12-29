@@ -59,6 +59,8 @@ def _load_arrays(path: Path, names: set[str]) -> dict[str, np.ndarray]:
         if not isinstance(source, np.lib.npyio.NpzFile):
             raise ValueError("Expected a collection of arrays.")
         with source:
+            if "child_language_match" in source.files:
+                names = names | {"child_language_match"}
             if set(source.files) != names or len(source.files) != len(names):
                 raise ValueError(
                     "Check for missing, extra or repeated arrays. Expected "
@@ -105,7 +107,9 @@ def _check_stack(name: str, values: np.ndarray, rows: int) -> None:
         raise ValueError("Supply two_person_tenure as one owner/renter pair per row.")
 
 
-def _read_region(path: Path) -> tuple[list[str], dict[str, RegionalInput]]:
+def _read_region(
+    path: Path,
+) -> tuple[list[str], dict[str, RegionalInput], np.ndarray | None]:
     from synthpopcan.regional import Municipality, RegionalInput
 
     names = {field.name for field in fields(Municipality)}
@@ -114,6 +118,7 @@ def _read_region(path: Path) -> tuple[list[str], dict[str, RegionalInput]]:
     )
     municipalities = _identifiers(arrays.pop("municipalities"), "municipalities")
     candidates = _identifiers(arrays.pop("candidate_ids"), "candidate_ids")
+    matched = arrays.pop("child_language_match", None)
     for name, values in arrays.items():
         _check_stack(name, values, len(municipalities))
     if arrays["baseline"].shape != (len(municipalities), len(candidates)):
@@ -142,7 +147,7 @@ def _read_region(path: Path) -> tuple[list[str], dict[str, RegionalInput]]:
             veto=arrays["veto"][i],
             protected=arrays["protected"][i],
         )
-    return candidates, inputs
+    return candidates, inputs, matched
 
 
 def _fit_and_write(
@@ -150,9 +155,11 @@ def _fit_and_write(
 ) -> RegionalReport:
     from synthpopcan.regional import fit_region
 
-    candidates, inputs = _read_region(prepared)
+    candidates, inputs, matched = _read_region(prepared)
     try:
-        result = fit_region(inputs, repair=repair, seconds=seconds)
+        result = fit_region(
+            inputs, repair=repair, seconds=seconds, child_language_match=matched
+        )
     except ImportError as exc:
         raise click.ClickException(
             "Regional fitting requires SciPy. Install it with "
@@ -209,8 +216,9 @@ def fit_region_command(
 ) -> None:
     """Fit a prepared regional NPZ with coordinated repair of retained starts.
 
-    Use the 54-cell municipal inputs and a shared candidate order. Install
-    synthpopcan[performance] to enable the integer solver.
+    Use the 54-cell municipal inputs and a shared candidate order. Include
+    child_language_match in the NPZ to enable matched duplicate removal.
+    Install synthpopcan[performance] to enable the integer solver.
     """
     if not math.isfinite(seconds):
         raise click.BadParameter(
@@ -247,6 +255,25 @@ def fit_region_command(
         f"{usage['cross_area_repeats']:,}. Local copies: {usage['local_copies']:,}. "
         f"Peak uses of one candidate: {usage['peak']:,}."
     )
+    removal = report["duplicate_removal"]
+    if removal["status"] == "applied":
+        click.echo(
+            "Matched duplicate removal reduced local copies from "
+            f"{removal['before_usage']['local_copies']:,} "
+            f"to {usage['local_copies']:,}. "
+            f"Households replaced: {removal['replacements']:,}. "
+            f"Municipalities affected: {removal['changed_municipalities']:,}."
+        )
+    elif removal["status"] == "missing_child_language_match":
+        click.echo(
+            "Skipped matched duplicate removal. Include child_language_match "
+            "from the linked rosters in the prepared NPZ to enable it."
+        )
+    elif removal["status"] in {"rejected", "no_improvement"}:
+        click.echo(
+            "Kept the verified placements. No matched replacement passed "
+            "all local and regional checks within the search limits."
+        )
     errors = report["renter_error_pp"]
     if errors and errors["n"]:
         click.echo(

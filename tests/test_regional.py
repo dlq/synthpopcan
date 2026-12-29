@@ -100,9 +100,86 @@ def test_municipal_only_keeps_the_verified_result(draw, monkeypatch):
     timeout_first_fit(monkeypatch)
     report = fit_region(draw, repair=False).report
     assert report["policy"] == "municipal"
+    assert report["duplicate_removal"]["status"] == "municipal_only"
     assert report["initial_usage"] == report["usage"]
     assert report["retained"] == 2 and not report["repaired"]
     assert all(not m["attempts"] for m in report["municipalities"].values())
+
+
+def _owner_draw(draw, later, *, income=0.0):
+    """Only the middle seven-person owner is available as a replacement."""
+    item = draw["West"]
+    cells = item.site.cells.copy()
+    cells[[1, 6]] = 0
+    cells[[4, 5]] = 1
+    cells[[36, 40, 42, 47, 49, 50]] = 7
+    moments = np.zeros((4, 4))
+    moments[0, 1] = income
+    moments[2] = 1
+
+    def area(baseline, weights):
+        start = np.array(baseline)
+        site = replace(
+            item.site,
+            cells=cells,
+            targets=cells @ start,
+            baseline=start,
+            adult_reference=start,
+            weights=np.array(weights, dtype=float),
+            adults=cells[36:40],
+            shelter=np.full(4, 800),
+            moments=moments,
+            seven_owners=int(start.sum()),
+            penalty=np.zeros(4),
+        )
+        return replace(item, site=site, protected=start)
+
+    inputs = {
+        "West": area([2, 0, 0, 0], [1, 1, 0, 0]),
+        "East": area(later, [0, 1, sum(later) - 1, 0]),
+    }
+    prepared, starts = regional._prepare(inputs)
+    items = list(prepared.values())
+    totals = regional._reprice(items, starts, starts, [0.0], 0)
+    assert totals is not None
+    return items, starts, totals
+
+
+@pytest.mark.parametrize(
+    ("later", "status"),
+    [([0, 1, 0, 0], "no_improvement"), ([0, 0, 2, 0], "applied")],
+)
+def test_matched_pass_protects_later_uses_and_new_selections(draw, later, status):
+    pytest.importorskip("scipy.optimize")
+    items, starts, totals = _owner_draw(draw, later)
+    result, report = regional._remove_repeats(
+        items, starts, starts.copy(), totals, np.ones(4, dtype=bool), 25
+    )
+    assert report["status"] == status
+    # If the middle candidate is free, West can use it and East cannot
+    # subsequently claim it. Otherwise West must retain its duplicate.
+    expected = [1, 1, 0, 0] if status == "applied" else [2, 0, 0, 0]
+    np.testing.assert_array_equal(result, [expected, later])
+    np.testing.assert_array_equal(starts[0], [2, 0, 0, 0])
+    assert regional._usage(result)["cross_area_repeats"] == 0
+
+
+def test_matched_pass_reverts_regional_gain_if_unchanged_neighbour_loses(draw):
+    pytest.importorskip("scipy.optimize")
+    # Changing West's income mix changes East's carry-forward cost, even
+    # though East keeps the same ID. The aggregate benefit cannot excuse it.
+    items, starts, totals = _owner_draw(draw, [0, 0, 2, 0], income=1.0)
+    proposed = starts.copy()
+    proposed[0] = [1, 1, 0, 0]
+    revised = regional._reprice(items, starts, proposed, totals, 0)
+    assert revised[-1] < totals[-1]
+    assert np.diff(revised)[1] > np.diff(totals)[1]
+    result, report = regional._remove_repeats(
+        items, starts, starts.copy(), totals, np.ones(4, dtype=bool), 25
+    )
+    np.testing.assert_array_equal(result, starts)
+    assert report["status"] == "rejected"
+    assert report["removed"] == report["replacements"] == 0
 
 
 def test_reuse_gain_alone_cannot_override_original_prefix_score(draw):
@@ -230,3 +307,11 @@ def test_impossible_margin_or_protected_start_fails_before_fitting(draw):
     site.targets[50] += 1
     with pytest.raises(ValueError, match="West.*54 targets"):
         fit_region(draw)
+
+
+def test_top_coded_size_still_requires_at_most_seven_linked_people(draw):
+    cells = draw["West"].site.cells
+    cells[[1, 4], 0] = [0, 1]
+    cells[[36, 37], 0] = 4
+    with pytest.raises(ValueError, match="West.*seven people"):
+        fit_region(draw, child_language_match=np.ones(4, dtype=bool))

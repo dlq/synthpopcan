@@ -1035,8 +1035,10 @@ Important options:
 
 Use `geo fit-region` for **prepared 2021 municipal inputs** when several
 municipalities draw from the same candidate households. The command runs
-the common municipal integer fit followed by coordinated regional repair by
-default. Install the performance extra for SciPy. Use a new output directory.
+the municipal integer fit followed by coordinated regional repair by
+default. Supply `child_language_match` to let the fitter replace repeated
+households within each municipality after repair. Install the performance
+extra for SciPy. Use a new output directory.
 
 ```bash
 python -m pip install 'synthpopcan[performance]'
@@ -1044,9 +1046,11 @@ synthpopcan geo fit-region prepared.npz --out runs/regional
 synthpopcan geo fit-region prepared.npz --out runs/municipal --municipal-only
 ```
 
-Use `--municipal-only` to skip repair for a comparison run. Each
-integer solve has a 25-second budget. Set `--seconds` to change that
-per-call limit. Time limits can change the households selected and the
+Use `--municipal-only` to skip both repair and duplicate removal. To
+isolate duplicate removal, use the same prepared inputs without
+`child_language_match` and keep repair enabled. Each integer solve has
+a 25-second budget by default. Set `--seconds` to change that per-call
+limit. Time limits can change the households selected and the
 choices available to later municipalities. Use `--format json` to print
 the report as JSON.
 
@@ -1063,15 +1067,16 @@ them here does not establish an official municipal language distribution.
 Store one ordered region in a NumPy `.npz` file with the following named
 arrays. Use common candidate columns throughout. In the table, M counts
 municipalities, N counts candidates and A counts protected adult
-composition categories. Each shape includes its leading municipality
-dimension. Use fixed-width Unicode identifiers and numeric arrays.
-Object arrays, pickles, missing fields and duplicate IDs are rejected.
+composition categories. Use fixed-width Unicode identifiers and numeric
+or Boolean arrays. Object arrays, pickles, missing required fields and
+duplicate IDs are rejected.
 The CLI shares storage for identical numeric rows across municipalities.
 Keep the full municipality dimension in the input file.
 
 | Array | Shape | Meaning |
 | --- | --- | --- |
 | `municipalities`, `candidate_ids` | M and N | Unique nonempty strings in processing and candidate order |
+| `child_language_match` (optional) | N | One shared Boolean vector in candidate order, derived from the linked people |
 | `cells`, `targets` | M × 54 × N and M × 54 | Same household contributions for each municipality and each area's adjusted integer targets |
 | `weights` | M × N | Nonnegative fractional weights in household units |
 | `baseline` | M × N | Feasible integer counts satisfying all adjusted controls and protections |
@@ -1107,6 +1112,21 @@ Represent the top-coded roster with at most seven people.
 | 45–47 | First, second, third or later generation |
 | 48–49 | Visible minority, other |
 | 50–53 | Mother-tongue flags for English only, French only, both, neither |
+
+For each candidate, set `child_language_match` to true if every child
+under 15 shares the same English and French flag pair with at least one
+person aged 15 or older in that household. Different children can match
+different people. Set it to true for households without children. This
+measure describes the four response categories and does not establish
+parentage or identify individual languages in the neither category.
+
+Use the linked rosters. For example, two English-only speakers and one
+French-only speaker could be two English-only adults with a French-only
+child, or a mixed pair of adults with an English-only child. The 54 rows
+are identical in these cases. The first household fails the match and
+the second passes. Omit the vector when the rosters are unavailable.
+The fitter checks the shape, Boolean type and compatibility with the
+age and language counts before the first solve.
 
 The Python equivalent is `synthpopcan.regional.fit_region(inputs)`.
 Each entry maps a municipality ID to a `RegionalInput` holding the
@@ -1145,7 +1165,8 @@ fields = dict(
 veto = np.zeros(4, dtype=bool)
 item = RegionalInput(site=Municipality(**fields), veto=veto, protected=start)
 inputs = {"West": item, "East": item}
-result = fit_region(inputs)
+matched = np.ones(4, dtype=bool)  # All four candidates are childless.
+result = fit_region(inputs, child_language_match=matched)
 print(result.report["usage"], result.report["renter_error_pp"])
 
 arrays = dict(fields, veto=veto, protected=start)
@@ -1153,6 +1174,7 @@ np.savez_compressed(
     "prepared.npz",
     municipalities=list(inputs),
     candidate_ids=["a", "b", "c", "d"],
+    child_language_match=matched,
     **{name: np.stack([value, value]) for name, value in arrays.items()},
 )
 ```
@@ -1166,6 +1188,15 @@ np.savez_compressed(
 - `report.json` records the order, outcomes, matched control count, reuse
   before and after repair and individual absolute renter-share errors.
   `preparation.json` records the invocation and file digests.
+- Compare `initial_usage` after municipal fitting, `duplicate_removal.before_usage`
+  after repair and `usage` at publication. A local copy is an extra placement
+  of one candidate ID in the same municipality. Each additional municipality
+  using that ID counts as a cross-area repeat. Distinct IDs can still
+  describe similar households.
+- `duplicate_removal` reports local copies `removed`, household
+  `replacements` and `changed_municipalities`. Removing one copy can require
+  changing several placements. Check final `usage.local_copies` for any
+  remaining duplicates even when the status is `applied`.
 - `renter_error_pp` gives the number of comparable municipalities,
   mean, median, 95th percentile and maximum absolute error in percentage
   points. Each comparable municipality has equal weight. A municipality
@@ -1198,12 +1229,39 @@ Accepted changes stay fixed. Remaining cases get another attempt
 only after a neighbour changes. A single municipality needs no
 regional pass.
 
+#### Matched duplicate removal
+
+When the roster vector is present, the fitter tries to make every ID
+unique within each municipality that still has copies. This also works
+for a single municipality. It tries successively wider searches capped
+at 3, 10 and 25 seconds, each subject to the lower `--seconds` limit.
+The first successful search favours fewer replacements. Each replacement
+moves a whole household and cannot introduce a new shared ID.
+
+The new placements must preserve joint counts by household size, tenure,
+number of children, unanimity of mother-tongue flags and child matching.
+They also preserve bedroom counts and the detached count for two-person
+renters. The original 54 targets, adult composition, shelter cost and
+copy limits still apply. The fitter checks every reservation and
+recalculates costs from the first change onward. The total score must
+improve and no municipality's score may worsen.
+
+| `duplicate_removal.status` | Interpretation |
+| --- | --- |
+| `applied` | The region passed the checks and the fitter accepted replacements. |
+| `already_unique` | No local copies remained after fitting and repair. |
+| `missing_child_language_match` | Copies remain. Supply the shared roster vector to enable the search. |
+| `municipal_only` | The caller requested only the initial municipal fit. |
+| `no_improvement` | No eligible local exchange succeeded within the search limits. Check support for comparable unused households. |
+| `rejected` | Regional checks rejected the proposed changes. The verified placements were retained. |
+
+#### Interpreting the comparisons
+
 The [regional study](records/mother-tongue-source-review-2026-11-22.md#coordinated-regional-repair-of-retained-starts)
 also compared alternatives from three separate processing orders
 and applied subsequent guarded substitutions before exporting linked
-populations. This command processes one order and ends at whole-household
-selection. Compare its reuse counts with the study's pre-substitution
-stage.
+populations. This command processes one order. Compare
+`duplicate_removal.before_usage` with the study's pre-substitution stage.
 
 The [western validation](records/municipal-validation-2026-12-29.md)
 recounted all 54 adjusted cells after selection on nine previously
@@ -1236,7 +1294,8 @@ The [municipal exchange study](records/fresh-municipal-exchanges-2026-12-29.md)
 removed 41 local repeats with 43 replacements while preserving all 3,456
 adjusted counts. Language exchanges improved overall agreement but widened
 the gap for households where at least one member reported neither English
-nor French as a mother tongue. Both steps remain research procedures.
+nor French as a mother tongue. The [integration checks](records/matched-duplicate-removal-2026-12-29.md)
+cover the matched pass. Language exchanges remain experimental.
 
 Check [individual records](records/fresh-municipal-exchanges-2026-12-29.md#individual-plausibility)
 as well as households. For example, income conditioning changed which
