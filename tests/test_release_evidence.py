@@ -349,6 +349,9 @@ def test_local_release_check_matches_locked_ci_and_web_gates() -> None:
     assert f"uv run {matrix} python scripts/test_runner.py affected" in ci
     assert "python scripts/check_web_localization.py" in local_check
     assert "python scripts/check_web_localization.py" in ci
+    web_job = ci.split("  web:\n", 1)[1]
+    assert "uv build\n          sh scripts/check-wheel.sh --web-only" in web_job
+    assert "npm run test:web:e2e" not in web_job
     assert "npm run test:web:coverage" in local_check
     assert "\nnpm run test:web\n" not in local_check
 

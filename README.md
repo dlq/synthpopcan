@@ -73,15 +73,20 @@ Core workflows:
 Generating from portable frequency or CART models works with the base
 installation. To train CART models, install `synthpopcan[model-build]`.
 
-Version `1.2.1` preserves the stable, explicitly bounded interface established by
+Version `1.3.0` preserves the stable, explicitly bounded interface established by
 `1.0.0`. Its packaged
 [1.x compatibility contract](https://synthpopcan.readthedocs.io/en/latest/compatibility.html)
 freezes the documented CLI, curated Python API, callable signatures, and
-supported persisted schemas while permitting additive extension. The 1.2
-release line adds conditional person controls for marital status, education, labour-force
-status, and work activity, plus an early web localization foundation.
-Version `1.2.1` retains 24 reviewed 2016/2021 small-area control packs,
-including eight stable core packs,
+supported persisted schemas while permitting additive extension.
+
+Version `1.3.0` includes 317 reviewed Canadian French messages for navigation,
+IPF, model discovery and generation, small-area workflows and run history.
+The web client labels French as a preview because some content can appear
+in English. The CLI remains in English.
+
+The four conditional person controls introduced in `1.2.0` cover marital
+status, education, labour-force status and work activity. SynthPopCan
+retains 24 reviewed 2016/2021 small-area control packs, including eight stable core packs,
 eight expanded-housing packs, and eight broad packs that can apply nine
 household and five person margins together with explicit runtime invariants.
 That bounded evidence is not a universal representativeness, privacy, or
@@ -96,10 +101,6 @@ concepts now point to verified, non-overwriting versions with embedded scoped
 licensing and preserved source provenance. The release boundary and post-1.0
 research tracks are recorded in
 [PLANS.md](https://github.com/dlq/synthpopcan/blob/main/PLANS.md).
-
-The development version extends the Canadian French web preview to IPF,
-model generation, small-area workflows and run history. Human review of
-the draft translations is pending. The CLI remains in English.
 
 Detailed documentation is published at
 <https://synthpopcan.readthedocs.io/>. The source files live under

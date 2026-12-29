@@ -11,9 +11,10 @@ promise command-line compatibility across releases.
 | --- | --- |
 | `check.sh` | Main local source, test, typing, formatting, documentation, and web gate |
 | `check-correctness.sh` | Extended correctness and methodological evidence gate |
-| `check-wheel.sh` | Verify an already-built wheel and sdist through isolated installation smokes; run `uv build` first |
+| `check-wheel.sh` | Smoke-test a fresh wheel and sdist. Run again with `--web-only` for packaged browser acceptance. Both modes use `SYNTHPOPCAN_DIST_DIR` or default to `dist/`. |
+| `check_web_distribution.py` | Internal helper for `check-wheel.sh --web-only`. Compare checkout, archive and installed web assets, then launch Playwright against the isolated wheel. |
 | `test_runner.py` | Offline named and conservatively affected pytest selections shared by local and CI checks; does not write external state |
-| `check_web_localization.py` | Offline catalogue and scoped literal guard; `--write-report` updates local coverage evidence only |
+| `check_web_localization.py` | Check declared core paths, catalogues, review evidence and adapter literals. `--require-reviewed` enforces complete approval before the version bump. `--write-report` refreshes the report without approving messages. |
 | `wheel_smoke.py` | Installed-package interface and bundled-resource checks |
 | `performance_smoke.py` | Installed optional Numba/Polars backend execution and parity checks |
 | `model_build_smoke.py` | Installed model-building smoke check |

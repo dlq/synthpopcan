@@ -44,18 +44,25 @@ Prepared-model generation is another **New run** path. **Small-area workflow**
 opens the linked generation/calibration setup; its resulting job appears in the
 same durable Runs history.
 
-The language selector offers a Canadian French preview. The development
-version includes draft French wording for navigation, run history, IPF,
-model generation and small-area workflows. Supplied model labels, source
-values and unrecognized server details may still appear in English.
-Human review is pending. The browser stores your preference locally.
-Switching languages leaves API data, saved runs and generated outputs
-unchanged. See the {doc}`web-localization-contract` for the review scope.
-CLI localization is deferred.
-
 The current workbench does not expose national DA/ADA orchestration,
 prepared-geodata retrieval, or external-data enrichment interfaces. Use the
 command line or Python library for those workflows.
+
+### Choose a language
+
+In the header, choose **Français (Canada)** under **Language** to try the
+Canadian French preview. Choose **English (Canada)** under **Langue** to
+switch back. The browser stores your preference locally. You can switch
+during a run without changing its inputs, saved events or results.
+
+In version `1.3.0`, all 317 core French messages have passed human
+review. They cover navigation, run history, IPF, model discovery and
+generation, and small-area workflows. The preview label reflects the
+remaining gaps. Supplied model labels, source values and unrecognized server
+details may appear in English. The browser controls the language of its
+file picker. The selector leaves CLI commands, standalone maps, reports
+and downloaded files unchanged. See the
+{doc}`web-localization-contract` for the review scope.
 
 ### Workspace and run lifecycle
 

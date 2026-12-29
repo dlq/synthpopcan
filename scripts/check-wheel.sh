@@ -1,15 +1,25 @@
 #!/bin/sh
 set -eu
 
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--web-only" ]; }; then
+  echo "Usage: sh scripts/check-wheel.sh [--web-only]" >&2
+  exit 2
+fi
+mode=${1:-}
 root=$(pwd -P)
-version=$(uv run --locked python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
-uv run --locked python scripts/build_release_evidence.py \
+dist=${SYNTHPOPCAN_DIST_DIR:-dist}
+case "$dist" in
+  /*) ;;
+  *) dist="$root/$dist" ;;
+esac
+version=$(uv run --locked --no-dev python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+uv run --locked --no-dev python scripts/build_release_evidence.py \
   --check-source-version \
   --version "$version"
 
-set -- dist/synthpopcan-*.whl
+set -- "$dist"/synthpopcan-*.whl
 if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
-  echo "dist/ must contain exactly one SynthPopCan wheel." >&2
+  echo "dist/ must contain exactly one SynthPopCan wheel. Checked $dist" >&2
   exit 1
 fi
 wheel=$1
@@ -21,9 +31,9 @@ case ${wheel##*/} in
     ;;
 esac
 
-set -- dist/synthpopcan-*.tar.gz
+set -- "$dist"/synthpopcan-*.tar.gz
 if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
-  echo "dist/ must contain exactly one SynthPopCan sdist." >&2
+  echo "dist/ must contain exactly one SynthPopCan sdist. Checked $dist" >&2
   exit 1
 fi
 sdist=$1
@@ -39,8 +49,23 @@ if tar -tzf "$sdist" | grep -Eq '^[^/]+/generated_images(/|$)'; then
   echo "Source distribution must not contain local generated images." >&2
   exit 1
 fi
+if tar -tzf "$sdist" | grep -Eq '^[^/]+/release-[^/]*\.xml$'; then
+  echo "Publish release test reports separately from the source distribution." >&2
+  exit 1
+fi
 
 smoke_dir=$(mktemp -d "${TMPDIR:-/tmp}/synthpopcan-wheel-smoke.XXXXXX")
+if [ "$mode" = "--web-only" ]; then
+  trap 'rm -rf "$smoke_dir"' EXIT
+  # Keep the browser job on locked core dependencies and serve only the wheel.
+  UV_PROJECT_ENVIRONMENT="$smoke_dir/venv" uv sync --locked --no-dev --no-install-project
+  python="$smoke_dir/venv/bin/python"
+  uv pip install --python "$python" --no-deps "$wheel"
+  uv pip check --python "$python"
+  cd "$smoke_dir"
+  "$python" -I "$root/scripts/check_web_distribution.py" "$wheel" "$sdist"
+  exit 0
+fi
 sdist_smoke_dir=$(mktemp -d "${TMPDIR:-/tmp}/synthpopcan-sdist-smoke.XXXXXX")
 model_smoke_dir=$(mktemp -d "${TMPDIR:-/tmp}/synthpopcan-model-build-smoke.XXXXXX")
 performance_smoke_dir=$(mktemp -d "${TMPDIR:-/tmp}/synthpopcan-performance-smoke.XXXXXX")
@@ -51,7 +76,7 @@ cd "$smoke_dir"
 UV_CACHE_DIR="${SYNTHPOPCAN_WHEEL_CACHE:-/tmp/synthpopcan-wheel-cache}" \
   SYNTHPOPCAN_EXPECTED_VERSION="$version" \
   SYNTHPOPCAN_SOURCE_ROOT="$root" \
-  uv run --isolated --with "$root/$wheel" python wheel_smoke.py
+  uv run --isolated --with "$wheel" python wheel_smoke.py
 echo "Installed wheel smoke command completed."
 
 cp "$root/scripts/wheel_smoke.py" "$sdist_smoke_dir/distribution_smoke.py"
@@ -60,7 +85,7 @@ UV_CACHE_DIR="${SYNTHPOPCAN_WHEEL_CACHE:-/tmp/synthpopcan-wheel-cache}" \
   SYNTHPOPCAN_EXPECTED_VERSION="$version" \
   SYNTHPOPCAN_SOURCE_ROOT="$root" \
   uv run --isolated \
-    --with "synthpopcan @ file://$root/$sdist" \
+    --with "synthpopcan @ file://$sdist" \
     python distribution_smoke.py
 echo "Installed sdist smoke command completed."
 
@@ -70,7 +95,7 @@ UV_CACHE_DIR="${SYNTHPOPCAN_WHEEL_CACHE:-/tmp/synthpopcan-wheel-cache}" \
   SYNTHPOPCAN_EXPECTED_VERSION="$version" \
   SYNTHPOPCAN_SOURCE_ROOT="$root" \
   uv run --isolated \
-    --with "synthpopcan[model-build] @ file://$root/$wheel" \
+    --with "synthpopcan[model-build] @ file://$wheel" \
     python model_build_smoke.py
 echo "Installed model-build smoke command completed."
 
@@ -82,7 +107,7 @@ UV_CACHE_DIR="${SYNTHPOPCAN_WHEEL_CACHE:-/tmp/synthpopcan-wheel-cache}" \
   OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OMP_NUM_THREADS=1 \
   NUMBA_NUM_THREADS=1 POLARS_MAX_THREADS=2 \
   uv run --isolated \
-    --with "synthpopcan[performance] @ file://$root/$wheel" \
+    --with "synthpopcan[performance] @ file://$wheel" \
     python performance_smoke.py
 echo "Installed performance-extra smoke command completed."
 
@@ -93,6 +118,6 @@ UV_CACHE_DIR="${SYNTHPOPCAN_WHEEL_CACHE:-/tmp/synthpopcan-wheel-cache}" \
   SYNTHPOPCAN_EXPECTED_VERSION="$version" \
   SYNTHPOPCAN_SOURCE_ROOT="$root" \
   uv run --isolated \
-    --with "synthpopcan @ file://$root/$wheel" \
+    --with "synthpopcan @ file://$wheel" \
     python case_study_wheel_smoke.py
 echo "Installed-wheel fictional case-study interface smoke command completed."

@@ -2,7 +2,7 @@
 
 Status: `1.x` maintenance roadmap\
 Last updated: 2026-12-29\
-Current software version: `1.2.1`
+Current software version: `1.3.0`
 
 ## How To Use This Roadmap
 
@@ -35,10 +35,14 @@ when later evidence changes the interpretation.
 
 ## Current Priorities
 
-The bounded `1.1.0` small-area control expansion and `1.2.0` conditional-person
-tranche with its web localization foundation are released. `1.3.0` has scoped
-core-web slices and remains an evidence-dependent forecast, and `1.4.0` is a provisional web localization
-completion target whose feasibility must be demonstrated by earlier work.
+Version `1.1.0` expanded small-area controls. Version `1.2.0` added
+conditional controls and the web localization foundation. Version `1.3.0` adds
+reviewed Canadian French for the core web workflows. All 317 messages
+received human approval and the reviewed build passed
+[local acceptance](plans/2026-08-19-post-1-0-release-train.md#release-acceptance).
+The next step is to inventory the remaining supported web workflows for
+the provisional `1.4.0` release.
+
 `1.5.0` and `1.6.0` are tentative scenarios for further controls and bounded
 model evaluation. No subsequent feature release is committed; forecasts and
 ordering are revisited after every minor release.
@@ -51,10 +55,12 @@ ordering are revisited after every minor release.
 | Type-safety maintenance | Keep package-wide Pyright `standard` blocking and expand the strict-clean module set without weakening dynamic-data validation. | [Strict typing plan](plans/2026-08-01-strict-typing.md) |
 | Maintainability and approachability | Make coverage enforcement exact, reduce high-complexity orchestration incrementally, ratchet supported-surface documentation, and keep localization and archive state machinery behind explicit boundaries. | [Responsibility-boundaries plan](plans/2026-08-26-responsibility-boundaries.md), [post-1.0 release train](plans/2026-08-19-post-1-0-release-train.md), [contributor guide](CONTRIBUTING.md) |
 | Release train | Preserve the additive `1.1.0` control expansion and admit later families only through their stated universe and evidence gates. | [Post-1.0 release train](plans/2026-08-19-post-1-0-release-train.md) |
-| English/French localization | Build a web-client locale foundation in `1.2.0`, localize core web workflows in `1.3.0`, and complete the supported web-client surface in provisional `1.4.0`. CLI and documentation translation are deferred, with machine contracts preserved. | [Bilingual localization plan](plans/2026-08-19-bilingual-localization.md) |
+| English/French localization | Maintain the reviewed `1.3.0` core web workflows and preserve machine-readable outputs. The remaining supported web workflows are provisionally planned for `1.4.0`. CLI and documentation translation are deferred. | [Bilingual localization plan](plans/2026-08-19-bilingual-localization.md) |
 
-Current foundation evidence and remaining acceptance work are recorded in the
-[2026-10-22 preparation record](docs/records/readiness-2026-10-22.md).
+The [2026-10-22 preparation record](docs/records/readiness-2026-10-22.md)
+documents the original baseline. The [French audit](docs/records/web-french-audit-2026-12-29.md)
+and [dependency verification](plans/2026-08-26-responsibility-boundaries.md#dependency-rationalization-follow-up)
+record the latest preparation work.
 
 ## Release Horizon
 
@@ -62,8 +68,8 @@ Current foundation evidence and remaining acceptance work are recorded in the
 | --- | --- | --- | --- |
 | `1.1.0` | Released | August 2026 | 24 reviewed control packs and 14 compatible control families, including broad packs that jointly apply nine household and five person margins with explicit fail-closed runtime invariants. |
 | `1.2.0` | Released | November–December 2026 | Conditional age-15+ marital-status, education, labour-force, and work-activity controls that pass explicit universe and residual gates; the locale-safe message-catalogue foundation; and a bounded maintainability ratchet for exact coverage, orchestration complexity, public documentation, and archive-state boundaries. |
-| `1.3.0` | Forecast, not committed | First half of 2027 | Core English/French web-client localization pending human review. The [five reviewed controls](plans/2026-08-19-post-1-0-release-train.md#control-decisions-on-2026-12-29) remain validation-only. Mortgage and subsidy estimates have a separate opt-in gate. |
-| `1.4.0` | Provisional follow-on | Second half of 2027 | Complete English/French coverage of the supported local-web surface after the `1.2.0` locale foundation proves sustainable; CLI and documentation translation remain deferred. |
+| `1.3.0` | Released | 2026-12-29 | Reviewed English/French localization of the core web workflows. The [five reviewed controls](plans/2026-08-19-post-1-0-release-train.md#control-decisions-on-2026-12-29) remain validation-only. Mortgage and subsidy estimates have a separate opt-in gate. |
+| `1.4.0` | Provisional follow-on | Second half of 2027 | Complete English/French coverage of the supported local-web surface after evaluating the `1.3.0` core workflows. CLI and documentation translation remain deferred. |
 | `1.5.0` | Tentative scenario | Not scheduled | One additional evidence-qualified control family, or a closely related pair if evidence supports a bounded scope. |
 | `1.6.0` | Tentative scenario | Not scheduled | A named, reproducible model evaluation and, if justified, a bounded multiple-realization study. |
 
@@ -78,9 +84,9 @@ owns the cross-cutting `1.2.0`–`1.4.0` language work.
 
 ## Conditional Research Tracks
 
-These plans own research beyond the released `1.1.0` baseline. A family assigned
-to released `1.2.0` or forecast `1.3.0` still returns here if its source,
-universe, privacy, or validation gate fails.
+These plans own research beyond the released `1.1.0` baseline. Control
+families that fail a source, universe, privacy or validation gate remain
+here, including the five reviewed for `1.3.0`.
 
 | Track | Trigger for implementation | Plan |
 | --- | --- | --- |

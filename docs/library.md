@@ -31,12 +31,11 @@ name is already known, and the recipe collection when an example needs
 lower-level controls, microdata adapters, geography objects, enrichment,
 tree-model training, or validation intermediates.
 
-## Development Naming Updates
+## Class Names and Compatibility
 
-The development branch provides the preferred names `CARTTreeModel`,
-`ODEFAdapter`, and `WDSSelection`. Existing imports of `CartTreeModel`,
-`OdefAdapter`, and `WdsSelection` remain aliases to the same classes. These
-additions are unreleased; use the older spellings with published version 1.1.1.
+Since `1.1.2`, the preferred names are `CARTTreeModel`, `ODEFAdapter` and
+`WDSSelection`. Existing imports of `CartTreeModel`, `OdefAdapter` and
+`WdsSelection` remain aliases to the same classes.
 
 New dictionary-serialization calls use `as_dict()`. Existing `to_dict()` calls
 and subclass overrides remain supported; `as_summary()` denotes an incomplete

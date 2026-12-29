@@ -134,7 +134,7 @@ select {
   line-height: 1.1;
 }
 
-.panel-heading span {
+.panel-heading > span {
   color: #555555;
   font-size: 0.875rem;
 }
@@ -468,6 +468,7 @@ label {
 
 .help-marker {
   display: inline-grid;
+  flex-shrink: 0;
   place-items: center;
   width: 18px;
   height: 18px;
@@ -1256,6 +1257,24 @@ a:focus-visible {
   line-height: 1.45;
 }
 
+/* Run history still occupies a sidebar at tablet widths. */
+@media (max-width: 920px) {
+  .step-list {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+
+  .step-list li {
+    border-top: 0;
+    border-left: 4px solid #d6d6d6;
+    padding: 5px 8px;
+  }
+
+  .diagnostic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 760px) {
   .primary-workflow-list {
     grid-template-columns: 1fr;
@@ -1325,17 +1344,7 @@ a:focus-visible {
     position: static;
   }
 
-  .step-list {
-    grid-template-columns: 1fr;
-    gap: 5px;
-  }
-
-  .step-list li {
-    border-top: 0;
-    border-left: 4px solid #d6d6d6;
-    padding: 5px 8px;
-  }
-
+  .workflow-panel > .panel-heading,
   .run-heading {
     display: grid;
   }

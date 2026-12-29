@@ -1,11 +1,11 @@
 # Post-1.0 Release Train
 
-Status: maintaining `1.2.1` and planning `1.3.0`\
+Status: maintaining `1.3.0` and assessing the provisional `1.4.0` scope\
 Created: 2026-08-19\
 Last updated: 2026-12-29\
 Target: bounded `1.x` feature releases with patch releases as needed\
-Next action: arrange human Canadian French review, then verify the reviewed build.
-Keep the five proposed controls in validation and verify the smaller CI environments.\
+Next action: inventory the remaining supported web workflows for `1.4.0`.
+Keep the five proposed controls in validation.\
 Roadmap: [PLANS.md](../PLANS.md) | [Plan index](README.md)
 
 ## Planning Horizon
@@ -182,20 +182,32 @@ Acceptance gate:
 
 ## `1.3.0` — Core Web Localization and Control Reviews
 
-Target window: first half of 2027\
-Confidence: forecast, not a commitment
+Release date: 2026-12-29\
+Confidence: released
 
-Target reviewed Canadian English and French for the core web workflows.
-The [French review worksheet](2026-08-19-bilingual-localization.md#canadian-french-review-worksheet-i18n13-07)
-needs a human reviewer before distribution acceptance. CLI and documentation
-localization remain deferred.
+Version `1.3.0` includes Canadian English and reviewed Canadian French
+for web navigation, IPF, model discovery and generation, small-area workflows
+and run history. Supplied labels, raw values and unrecognized server details
+may retain their original language. CLI and public documentation translation
+remain deferred. Standalone maps and reports are outside this scope.
+
+### Release acceptance
+
+On 2026-12-29, all 317 French messages in `core-review-1` received human
+approval (`I18N13-07`). The [local acceptance checks](../docs/records/web-french-audit-2026-12-29.md#approval-and-acceptance)
+passed on the reviewed development build (`I18N13-08`). They verified the
+packaged assets and exercised both languages from an installed wheel. The
+[coverage report](../docs/records/web-localization-coverage.json) lists the
+approved IDs and the remaining untranslated surfaces.
+
+The [release checklist](../RELEASING.md#python-package-release) covers
+versioned distribution checks and exact-commit verification separately.
 
 ### Control decisions on 2026-12-29
 
-Keep all five reviewed count-based candidates **validation-only for 1.3.0**.
-No new built-in pack passed the full evidence gate. Reopen a family when
-its specific evidence is available. Core web localization can proceed
-independently.
+All five reviewed count-based candidates remain **validation-only for 1.3.0**.
+The 24 built-in packs are unchanged. Reopen a family when its specific
+evidence is available.
 
 | Candidate | Decision and next evidence |
 | --- | --- |
@@ -226,7 +238,7 @@ Mortgage and subsidy may appear only as an explicitly opt-in approximate tier.
 Their rounded percentages must retain approximation provenance, denominator
 reconciliation, and a tolerance distinct from count-quality controls.
 
-Acceptance gate for every statistical family admitted to `1.3.0`:
+The five deferred families still need to meet these criteria.
 
 - the vintage-specific source rows, classifications, denominators, and
   crosswalks are independently reviewed;
@@ -266,22 +278,21 @@ Patch releases continue independently when warranted.
 
 | Priority | Work | Sequencing and dependency | Decision or acceptance |
 | --- | --- | --- | --- |
-| 1 | Core web localization (`1.3.0`) | `I18N13-01`–`I18N13-06` complete. The [review worksheet](2026-08-19-bilingual-localization.md#canadian-french-review-worksheet-i18n13-07) and a distribution rehearsal are ready. | Human French review and acceptance of the reviewed build remain release dependencies. Keep machine output and persisted evidence stable. |
+| 1 | Core web localization (`1.3.0`) | `I18N13-01`–`I18N13-08` complete. The reviewed build passed [local acceptance](#release-acceptance). | Maintain the approved catalogue and preserve machine output and persisted evidence. |
 | 1 | Python 3.15 validation | `ASSURE315-01`–`ASSURE315-03` complete | The platform review adds 3.15 to the blocking matrix; keep monitoring platform-specific reports independently of a minor release. |
 | 2 | French and English Profile inputs | `SOURCEFR-01` and `SOURCEFR-02` complete for the verified 2016 and 2021 tract formats; review additional geographies and revisions separately | Require equivalent controls, suppression and geography checks, and source-language provenance; do not guess when a source is unavailable. |
 | 2 | Prepared municipal fitting | [Matched duplicate removal](../docs/records/matched-duplicate-removal-2026-12-29.md) is available for prepared inputs. The [Atlantic pilot](../docs/records/atlantic-owner-support-2026-12-29.md) recovered six-person owners before allocating draws. | Keep wider generation experimental. Independently check large-household child composition, language and rental support. |
 | 2 | Next control family | The [five candidate reviews](#control-decisions-on-2026-12-29) are complete. The [regional evidence](2026-08-01-expanded-small-area-controls.md#next-regional-pilot) remains research. | Resolve place-of-birth reconciliation before the next independent pilot. Keep the 1.3.0 statistical deferrals separate from localization. |
 | 2 | Remaining web localization (`1.4.0`) | Review `1.3.0` coverage and maintenance evidence; inventory remaining supported surfaces and define PR-sized slices | Complete the explicitly inventoried, human-reviewed web scope. Generated maps, reports, CLI, and public documentation are not included by implication. |
-| 2 | Dependency rationalization | [Inventory and matched trials](../docs/records/dependency-review-2026-12-29.md) complete. `DEP-02` defers expensive imports and narrows test installations. | Check hosted CI for the supported Python matrix. Keep SciPy optional. This review has no independent release gate. |
+| 2 | Dependency rationalization | `DEP-01` and `DEP-02` complete. [Hosted checks](2026-08-26-responsibility-boundaries.md#dependency-rationalization-follow-up) verified the smaller test environments. | Retain the two published extras and keep SciPy optional. This review has no independent release gate. |
 | 3 | Additional controls (`1.5.0` scenario) | Learn from the first reviewed family and completed web work; choose a bounded next family and prepare per-family slices | Prioritize useful, directly sourced controls and defer unsupported or approximate families rather than bundling all candidates. |
 | 3 | Validation and uncertainty (`1.6.0` scenario) | A named use and reviewed model profile precede a held-out scorecard; a bounded multiple-realization study follows if useful | Choose a measurable question, reproducible inputs and decision thresholds before implementation; avoid broad statistical or privacy guarantees. |
-| 4 | Family entities, placement, richer profiles, adapters and other research | Require their individual source, privacy, use-case, contract, or consumer triggers | Keep as separately activated work, not implicit requirements of `1.3.0`–`1.6.0`. |
+| 4 | Family entities, placement, richer profiles, adapters and other research | Require their individual source, privacy, use-case, contract, or consumer triggers | Keep this work separate from the provisional and tentative release plans. |
 
 Ongoing compatibility, security, exact-commit CI, correctness, documentation,
-release provenance, and incremental typing remain normal maintenance. A
-qualified human French reviewer is an explicit planning dependency. Calendar
-dates are not commitments: capacity, translation review, source access, and
-fitting evidence determine actual timing.
+release provenance, and incremental typing remain normal maintenance.
+New or revised French messages require human review. Release dates depend
+on capacity, translation review, source access and fitting evidence.
 
 ## `1.5.0` — Additional Evidence-Qualified Controls
 

@@ -1,12 +1,10 @@
 # English/French Internationalization And Localization Plan
 
-Status: active maintenance; `1.3.0` core-web scope is forecast\
+Status: maintaining the reviewed core web workflows released in `1.3.0`\
 Created: 2026-08-19\
 Last updated: 2026-12-29\
-Target: web-client infrastructure in `1.2.0`, core web localization in
-`1.3.0`, and complete supported web-client coverage in `1.4.0`\
-Next action: arrange human French review of the draft core web messages and
-complete the remaining distribution acceptance gates\
+Target: provisional coverage of the remaining supported web workflows in `1.4.0`\
+Next action: inventory the remaining web screens, messages and accessibility labels\
 Roadmap: [PLANS.md](../PLANS.md) | [Plan index](README.md) |
 [Release train](2026-08-19-post-1-0-release-train.md)
 
@@ -58,10 +56,9 @@ CI rather than leaking message IDs to users.
 
 ## PR-Sized Work
 
-The `1.2.0` foundation is complete. The `1.3.0` slices below scope the
-forecast web-client work; they do not by themselves commit the release or
-require a statistical control family. `1.4.0` remains provisional and will
-need its own implementation slices when promoted.
+The `1.2.0` foundation and the eight `1.3.0` core web tasks are complete.
+Release scheduling and statistical control decisions remain independent.
+The provisional `1.4.0` scope will need its own implementation tasks.
 
 | ID | Status | Depends on | Deliverable | Acceptance |
 | --- | --- | --- | --- | --- |
@@ -83,39 +80,27 @@ labels as data; translate only independently attributed presentation.
 | --- | --- | --- | --- | --- |
 | `I18N13-01` | `done` | `I18N12-05` | Baseline core surfaces, messages and terminology | Enumerate the visible and accessible text, dynamic states and message IDs for the three workflows below; classify source notices and opaque data, record fallback and the current revision, and create a reviewable terminology list using authoritative bilingual sources where available. No draft is marked reviewed. |
 | `I18N13-02` | `done` | `I18N13-01` | Shared navigation, run list, language selector and accessibility labels | Catalogue static shell and common states in both locales; switching language rerenders existing presentation; keyboard-only selection is covered by [#58](https://github.com/dlq/synthpopcan/issues/58), including focus, persistence and long French labels. |
-| `I18N13-03` | `done` | `I18N13-01`, `I18N13-02` | Core IPF workbench | Localize demo and upload, configuration, preflight, start/cancel, progress, results and downloads; installed-wheel scenarios complete the demo in each locale, compare equivalent requests and seeded results while accounting for run-specific IDs/timestamps, and verify locale changes do not mutate a run’s events, artifacts or reproduction command. French human review remains `I18N13-07`. |
-| `I18N13-04` | `done` | `I18N13-01`, `I18N13-02` | Model discovery and generation | Localize catalogue navigation, provenance and limitation framing, installation/failure, configuration, progress and results; preserve model IDs, supplied titles, notices and package metadata. Test a fictional bundled model in both locales. Human French review remains `I18N13-07`. |
-| `I18N13-05` | `done` | `I18N13-01`, `I18N13-02` | Small-area configuration and durable runs | Localize uploads, broad/conditional-pack selection, evidence and compatibility guidance, estimates, preflight, run, cancellation, interruption/restart and result summaries. Cover a bounded fictional workflow and failures in both locales without a live Census dependency. Human French review remains `I18N13-07`. |
+| `I18N13-03` | `done` | `I18N13-01`, `I18N13-02` | Core IPF workbench | Localize demo and upload, configuration, preflight, start/cancel, progress, results and downloads; installed-wheel scenarios complete the demo in each locale, compare equivalent requests and seeded results while accounting for run-specific IDs/timestamps, and verify locale changes do not mutate a run’s events, artifacts or reproduction command. |
+| `I18N13-04` | `done` | `I18N13-01`, `I18N13-02` | Model discovery and generation | Localize catalogue navigation, provenance and limitation framing, installation/failure, configuration, progress and results; preserve model IDs, supplied titles, notices and package metadata. Test a fictional bundled model in both locales. |
+| `I18N13-05` | `done` | `I18N13-01`, `I18N13-02` | Small-area configuration and durable runs | Localize uploads, broad/conditional-pack selection, evidence and compatibility guidance, estimates, preflight, run, cancellation, interruption/restart and result summaries. Cover a bounded fictional workflow and failures in both locales without a live Census dependency. |
 | `I18N13-06` | `done` | `I18N13-01` | Dynamic error and progress presentation | Map reviewed stable messages or explicitly versioned presentation metadata to catalogue IDs at the client boundary; define safe fallback for unknown, parameterized and historical events. Verify that API responses, event replay, diagnostic data and artifact bytes remain unchanged across locale switches. |
-| `I18N13-07` | `blocked` | `I18N13-01` and each covered slice | Human terminology and translation review | Record a real reviewer and date for every claimed French message; review limitations, errors, privacy, source attribution and accessibility wording. Draft or machine-translated text is not accepted as reviewed. |
-| `I18N13-08` | `blocked` | `I18N13-02`–`I18N13-07` | Core-coverage and distribution acceptance | Bind the declared core paths and covered IDs to the catalogue revision; fail on missing/unreviewed core translations or placeholder/plural mismatch. Test wheel and sdist packaging, keyboard and representative long-string layouts, locale changes/fallback, and machine-data parity; publish coverage and remaining untranslated surfaces. |
+| `I18N13-07` | `done` | `I18N13-01` and each covered slice | Human terminology and translation review | Record a real reviewer and date for every claimed French message; review limitations, errors, privacy, source attribution and accessibility wording. Draft or machine-translated text is not accepted as reviewed. |
+| `I18N13-08` | `done` | `I18N13-02`–`I18N13-07` | Core-coverage and distribution acceptance | Bind the declared core paths and covered IDs to the catalogue revision; fail on missing/unreviewed core translations or placeholder/plural mismatch. Test wheel and sdist packaging, keyboard and representative long-string layouts, locale changes/fallback, and machine-data parity; publish coverage and remaining untranslated surfaces. |
 
 The [core-web baseline](../docs/records/core-web-localization-baseline-2026-11-21.md)
 connects the source-hashed inventories, dynamic-state boundaries and draft
-terminology to the `1.3.0` slices. The current report records the draft IDs and zero reviewed covered IDs.
-The IPF demo, configuration, preflight, run and result presentation now have
-draft French messages, with installed-wheel scenarios comparing both locales
-and checking saved run evidence across a language switch. Known IPF input
-diagnostics are presented from structured fields and known fixed HTTP errors
-are mapped by complete context; unrecognized details retain the documented
-safe fallback. The [dynamic-message review](../docs/records/web-dynamic-message-review-2026-11-22.md)
-records the mapping boundaries and outstanding human review.
-The model workflow similarly has draft presentation for selection, installation,
-preflight, known errors and events, generation and results. Source-provided
-model names and metadata remain unchanged; unknown and parameterized progress
-retains the safe fallback.
-The small-area form, accessible help, estimates, known control errors, durable
-run summaries and restart guidance have draft translations. Tests cover a
-fictional linked run, non-convergence and failure paths in both locales while
-preserving requests, saved events, artifacts and source-provided labels.
-Shared navigation, run-list labels, status and the selector now use the draft
-catalogue; keyboard, focus, persistence and narrow-layout checks cover the
-shared shell. Human translation review remains a separate gate. A
-covered core path must not silently fall back for its declared messages;
-unknown historical or external text retains the documented safe fallback and
-must be reported as outside that claim. Translation review is an explicit human
-gate, not something inferred from passing automated tests. Add or split slices
-as evidence requires, without weakening these boundaries.
+terminology to the `1.3.0` slices. All 317 French messages received
+[human approval](../docs/records/web-french-audit-2026-12-29.md#approval-and-acceptance)
+on 2026-12-29. Tests against the installed development wheel covered
+navigation, keyboard focus, narrow layouts, the IPF demo, model generation
+and linked small-area runs in both locales. They checked that switching
+languages preserved requests, saved events, artifacts and supplied labels,
+including failure and non-convergence cases.
+
+The [dynamic-message review](../docs/records/web-dynamic-message-review-2026-11-22.md)
+records which diagnostics use structured fields or exact context. Declared
+core messages must render in both locales. Unknown historical or external
+text retains the documented fallback and stays outside the coverage claim.
 
 The [inventory and role review](../docs/records/localization-role-review-2026-11-14.md)
 cover the web client and its dynamic data boundaries. CLI localization and
@@ -126,8 +111,8 @@ prefixes. Those checks now use language-neutral state; browser scenarios cover
 the affected paths. The [web message-catalogue contract](../docs/web-localization-contract.md)
 defines exact-match presentation for reviewed static server messages and safe
 fallback for unknown, parameterized, and historical messages.
-The [coverage report](../docs/records/web-localization-coverage.json) makes the
-current preview explicit: no French message has yet been approved as covered.
+The [coverage report](../docs/records/web-localization-coverage.json) lists
+the approved core IDs and remaining untranslated surfaces.
 
 ## `1.2.0` — Internationalization Foundation
 
@@ -158,7 +143,7 @@ Acceptance gate:
 
 ## `1.3.0` — Core Web-Client Localization
 
-Localize the workflows most users encounter:
+Released on 2026-12-29, `1.3.0` covers the following core workflows.
 
 - local-web navigation, forms, status messages, validation feedback, progress,
   result summaries, and accessibility labels;
@@ -205,11 +190,12 @@ Acceptance gate:
 
 ### Canadian French review worksheet (`I18N13-07`)
 
-After `npm ci`, generate a fresh worksheet from the repository root. The
-catalogue, literal and coverage checks must pass before export.
+The export includes only pending messages. For the approved `core-review-1`
+revision the worksheet now contains only the header. For future reviews,
+run `npm ci` and generate a fresh worksheet from the repository root.
 
 ```sh
-uv run --locked --no-dev python scripts/check_web_localization.py --review-csv runs/1.3-fr-review/web-fr-CA-core-review-1.csv
+uv run --locked --no-dev python scripts/check_web_localization.py --review-csv runs/1.3-fr-review/pending.csv
 ```
 
 Use a new filename for each export to preserve work in progress. Open the
@@ -232,13 +218,27 @@ The CSV does not update translations, review metadata or coverage. Verify
 the revision and exact wording before recording an approval in the catalogue.
 Keep the distribution and coverage checks in `I18N13-08` separate.
 
-### Draft audit on 2026-12-29
+### Audit and approval on 2026-12-29
 
-The `core-review-1` export contains 317 French drafts with source references
-and blank review fields. Four duplicate entries were consolidated and four
-previously hard-coded diagnostics are now included. The worksheet is ready
-for a named reviewer. Both human approval and verification of the approved
-build remain open.
+The `core-review-1` worksheet covered 317 French messages after four
+duplicate entries were consolidated and four hard-coded diagnostics were
+added. All 317 pairs were approved without changes. Recheck any revised
+wording against its English source before recording a new approval.
+
+### Automated acceptance for the core web workflows
+
+The [core acceptance checks](../docs/web-localization-contract.md#core-web-acceptance-for-130)
+bind the four paths and 317 IDs to the catalogue revision. They reject
+scope drift, missing translations, malformed templates and unreviewed
+coverage claims. The approved catalogue passes `--require-reviewed`.
+The regular check requires complete approval from version `1.3.0`.
+The report includes both catalogue hashes and counts by workflow.
+
+The CI web job builds both archives and runs the browser suite once
+against the installed wheel. It checks long French labels, keyboard help,
+focus, narrow layouts and machine-data parity. Use the
+[release checklist](../RELEASING.md#python-package-release) to repeat
+the checks on the versioned candidate and verify CI and CodeQL before tagging.
 
 ### Earlier distribution rehearsal on 2026-12-29
 
@@ -253,8 +253,8 @@ JavaScript module and JSON assets matched the source checkout byte for
 byte in both archives. The installed-wheel smoke check and all 34 browser
 scenarios passed, including keyboard operation, missing catalogues, locale
 changes and run-data parity. These local builds used the existing version
-number. Repeat acceptance on the reviewed revision, including long French
-labels at narrow widths and an explicit list of uncovered surfaces.
+number. The later checks on the approved revision also covered long French
+labels at narrow widths and recorded the uncovered surfaces.
 
 ### Review policy
 
@@ -291,8 +291,9 @@ labels at narrow widths and an explicit list of uncovered surfaces.
 - Core localization may move independently of individual `1.3.0` statistical
   control families because interface translation and control evidence have
   separate acceptance criteria.
-- `1.4.0` is a provisional follow-on until `1.2.0` proves the catalogue and
-  packaging boundary. Revisit its target window after each minor release.
-- A missing translation may fall back during `1.2.0` and declared `1.3.0`
-  partial coverage, but it becomes release-blocking for the supported `1.4.0`
-  surface.
+- Keep `1.4.0` provisional while evaluating the maintenance cost of the
+  `1.3.0` catalogue and packaging checks. Revisit its target window after
+  each minor release.
+- From `1.3.0`, missing or unreviewed core messages block release. The provisional
+  `1.4.0` gate extends this requirement to the remaining supported web
+  interface.

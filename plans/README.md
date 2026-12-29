@@ -63,18 +63,18 @@ when its bounded artifact and decision gate are stated explicitly.
 
 | Plan | Ongoing responsibility | Current next action |
 | --- | --- | --- |
-| [Correctness assurance](2026-07-12-correctness-assurance.md) | Compatibility, exact-commit CI, coverage, correctness, release evidence, assurance, and reproduction gates | Maintain the release gates; review the Python 3.15 platform policy and support decision after its passing clean Linux gate. |
+| [Correctness assurance](2026-07-12-correctness-assurance.md) | Compatibility, exact-commit CI, coverage, correctness, release evidence, assurance, and reproduction gates | Maintain the release gates and monitor the supported Python 3.11–3.15 matrix. |
 | [Research-software stewardship](2026-07-19-research-software-stewardship.md) | Citation, preservation, licensing, support boundaries, publication evidence, and future scholarly-readiness gates | Preserve the verified `1.2.1` DOI, `1.1.0` Software Heritage identifiers, earlier records, and exact-commit publication process. |
 | [Strict typing](2026-08-01-strict-typing.md) | Package-wide Pyright `standard` and an incremental strict-clean ratchet | Maintain the expanded strict-clean path list and continue package-wide typing incrementally. |
-| [Post-1.0 release train](2026-08-19-post-1-0-release-train.md) | Bounded minor-release scope, confidence, sequencing, acceptance gates, and the cross-cutting maintainability ratchet | Maintain released `1.2.1`. Complete human French review and distribution acceptance. Keep the five reviewed controls in validation. `1.5.0` and `1.6.0` are tentative scenarios. |
-| [Responsibility boundaries](2026-08-26-responsibility-boundaries.md) | Dependency direction, orchestration extraction, supported-surface documentation, and complexity ownership | Check the smaller test environments on hosted CI and keep the [dependency decisions](../docs/records/dependency-review-2026-12-29.md) current. Archive extraction remains deferred. |
+| [Post-1.0 release train](2026-08-19-post-1-0-release-train.md) | Bounded minor-release scope, confidence, sequencing, acceptance gates, and the cross-cutting maintainability ratchet | Maintain `1.3.0` and assess the provisional `1.4.0` web scope. Keep the five reviewed controls in validation. `1.5.0` and `1.6.0` are tentative scenarios. |
+| [Responsibility boundaries](2026-08-26-responsibility-boundaries.md) | Dependency direction, orchestration extraction, supported-surface documentation, and complexity ownership | Maintain the [verified test environments](2026-08-26-responsibility-boundaries.md#dependency-rationalization-follow-up) and revisit the dependency decisions when workflows or wheel availability change. Archive extraction remains deferred. |
 | [Expanded small-area controls](2026-08-01-expanded-small-area-controls.md) | Released broad and conditional controls; research on later families | Review immigrant birthplace reconciliation and seek independent household composition evidence. |
-| [English/French internationalization and localization](2026-08-19-bilingual-localization.md) | Released web foundation and forecast core-web slices | Complete human Canadian French review and acceptance of the reviewed build. CLI and documentation localization remain deferred. |
+| [English/French internationalization and localization](2026-08-19-bilingual-localization.md) | Released web foundation and reviewed core web workflows | Human review and local distribution checks are complete for `core-review-1`. Inventory the remaining supported web workflows. CLI and documentation localization remain deferred. |
 
 ## Active Feature Implementation
 
-No feature release is currently committed; the `1.3.0` slices remain scoped
-forecasts until the release train is promoted.
+The `1.3.0` core web workflows are in maintenance. No further feature release
+is committed. The remaining web scope for `1.4.0` is provisional.
 
 ## Conditional Research
 

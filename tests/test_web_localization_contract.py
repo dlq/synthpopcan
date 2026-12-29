@@ -69,13 +69,16 @@ def test_small_area_fixed_server_errors_have_exact_presentation_mappings():
 
 
 def test_preview_is_valid_but_cannot_claim_unreviewed_coverage(catalogues):
+    catalogues["fr-CA"]["messages"]["web.language.label"]["provenance"]["review"] = (
+        "draft"
+    )
     check.validate_catalogues(catalogues, [])
     with pytest.raises(ValueError, match="unreviewed covered"):
         check.validate_catalogues(catalogues, ["web.language.label"])
 
 
-def test_review_csv_exports_every_draft_without_claiming_coverage(
-    catalogues, tmp_path, monkeypatch
+def test_review_csv_exports_only_pending_ids_without_changing_coverage(
+    tmp_path, monkeypatch
 ):
     worksheet = tmp_path / "review" / "drafts.csv"
     monkeypatch.setattr(sys, "argv", ["check", "--review-csv", str(worksheet)])
@@ -88,19 +91,29 @@ def test_review_csv_exports_every_draft_without_claiming_coverage(
     with worksheet.open(encoding="utf-8-sig", newline="") as stream:
         rows = list(csv.DictReader(stream))
     assert [row["message_id"] for row in rows] == json.loads(report)["draft_ids"]
+    worksheet.write_text("Review in progress")
+    with pytest.raises(SystemExit, match="2"):
+        check.main()
+    assert worksheet.read_text() == "Review in progress"
+
+
+def test_every_pair_can_be_exported_for_fresh_review(catalogues, tmp_path):
+    # Exercise all rows even when the current revision has no pending decisions.
+    worksheet = tmp_path / "review.csv"
+    ids = sorted(catalogues["en-CA"]["messages"])
+    check.write_review_csv(worksheet, catalogues, ids)
+    with worksheet.open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert rows and [row["message_id"] for row in rows] == ids
     assert all(row["fr-CA"].strip() for row in rows)
     assert all(
         row["source_references"]
         and "No literal reference" not in row["source_references"]
         for row in rows
     )
-    assert {row["revision"] for row in rows} == {catalogues["en-CA"]["revision"]}
+    assert all(row["revision"] == catalogues["en-CA"]["revision"] for row in rows)
     fields = ("decision", "suggested_fr-CA", "notes", "reviewer", "reviewed_on")
     assert all(row[field] == "" for row in rows for field in fields)
-    worksheet.write_text("Review in progress")
-    with pytest.raises(SystemExit, match="2"):
-        check.main()
-    assert worksheet.read_text() == "Review in progress"
 
 
 def test_review_csv_gives_context_and_keeps_locale_specific_forms(catalogues, tmp_path):
@@ -153,7 +166,7 @@ def test_shared_shell_bindings_have_matching_catalogue_entries(catalogues):
             self.ids.extend(
                 value
                 for key, value in attrs
-                if key in {"data-i18n", "data-i18n-aria-label"}
+                if key in {"data-i18n", "data-i18n-aria-label", "data-i18n-help"}
             )
 
     parser = Bindings()
@@ -209,3 +222,138 @@ def test_literal_guard_rejects_additions_and_omissions():
         )
     with pytest.raises(ValueError, match="literals changed"):
         check.guard_literals([], approved)
+
+
+@pytest.fixture
+def reviewed_core():
+    """Exercise approval and rejection independently of the shipped catalogues."""
+    paths = {
+        name: [f"web.fixture.{name.replace('_', '')}"]
+        for name in ("shared", "ipf", "model", "small_area")
+    }
+    ids = [key for group in paths.values() for key in group]
+    policy = {"core_revision": "fixture", "core_paths": paths, "covered_ids": ids}
+    catalogues = {
+        locale: {
+            "locale": locale,
+            "schema_version": "synthpopcan-web-messages-v1",
+            "revision": "fixture",
+            "messages": {
+                key: {
+                    "kind": "text",
+                    "value": label,
+                    "parameters": {},
+                    "provenance": {
+                        "kind": "project",
+                        "source_id": key,
+                        "review": "reviewed",
+                        "reviewer": "Fixture",
+                        "reviewed_on": "2026-12-29",
+                    },
+                }
+                for key in ids
+            },
+        }
+        for locale, label in (("en-CA", "Example"), ("fr-CA", "Exemple"))
+    }
+    return catalogues, policy
+
+
+def test_strict_mode_requires_every_declared_pair(reviewed_core):
+    catalogues, policy = reviewed_core
+    counts = check.check_core(catalogues, policy, require_reviewed=True)
+    assert counts == {
+        path: {"required": 1, "covered": 1} for path in policy["core_paths"]
+    }
+    policy["covered_ids"].pop()
+    partial = check.check_core(catalogues, policy, require_reviewed=False)
+    assert partial["small_area"] == {"required": 1, "covered": 0}
+    with pytest.raises(ValueError, match="1 of 4 core messages"):
+        check.check_core(catalogues, policy, require_reviewed=True)
+
+
+@pytest.mark.parametrize("locale", ["en-CA", "fr-CA"])
+@pytest.mark.parametrize(
+    "change, expected",
+    [
+        ({"review": "draft"}, "unreviewed"),
+        ({"reviewer": "   "}, "unreviewed"),
+        ({"reviewed_on": "2026-02-30"}, "invalid review date"),
+        ({"reviewed_on": "20261229"}, "invalid review date"),
+        ({"source_id": "web.fixture.model"}, "invalid provenance"),
+    ],
+)
+def test_invalid_approvals_are_rejected(reviewed_core, locale, change, expected):
+    catalogues, policy = reviewed_core
+    catalogues[locale]["messages"]["web.fixture.ipf"]["provenance"].update(change)
+    with pytest.raises(ValueError, match=expected):
+        check.check_core(catalogues, policy, require_reviewed=True)
+
+
+def test_core_scope_cannot_shrink_with_catalogues(reviewed_core):
+    catalogues, policy = reviewed_core
+    policy["covered_ids"] = []
+    for locale in ("fr-CA", "en-CA"):
+        del catalogues[locale]["messages"]["web.fixture.ipf"]
+        with pytest.raises(ValueError, match="missing: web.fixture.ipf"):
+            check.check_core(catalogues, policy, require_reviewed=False)
+
+
+def test_core_scope_requires_all_four_paths_and_current_revision(reviewed_core):
+    catalogues, policy = reviewed_core
+    paths = policy["core_paths"]
+    paths["shared"].append("web.fixture.ipf")
+    with pytest.raises(ValueError, match="duplicate core ID"):
+        check.check_core(catalogues, policy, require_reviewed=True)
+    paths["shared"].pop()
+    policy["core_revision"] = "stale"
+    with pytest.raises(ValueError, match="policy revision"):
+        check.check_core(catalogues, policy, require_reviewed=True)
+    del paths["model"]
+    with pytest.raises(ValueError, match="expected core paths"):
+        check.check_core(catalogues, policy, require_reviewed=True)
+
+
+@pytest.mark.parametrize(
+    "version, flags",
+    [("1.2.1", ["--require-reviewed"]), ("1.3.0", []), ("1.3.1", []), ("1.10.0", [])],
+)
+def test_draft_release_fails_before_writing_any_evidence(
+    tmp_path, reviewed_core, monkeypatch, capsys, version, flags
+):
+    catalogues, policy = reviewed_core
+    policy["covered_ids"] = []
+    for catalogue in catalogues.values():
+        for msg in catalogue["messages"].values():
+            msg["provenance"]["review"] = "draft"
+        (tmp_path / f"messages.{catalogue['locale']}.json").write_text(
+            json.dumps(catalogue)
+        )
+    policy_path = tmp_path / "policy.json"
+    policy_path.write_text(json.dumps(policy))
+    (tmp_path / "pyproject.toml").write_text(f'[project]\nversion="{version}"')
+    report = tmp_path / "report.json"
+    monkeypatch.setattr(check, "WEB", tmp_path)
+    monkeypatch.setattr(check, "ROOT", tmp_path)
+    monkeypatch.setattr(check, "POLICY", policy_path)
+    monkeypatch.setattr(check, "REPORT", report)
+    monkeypatch.setattr(sys, "argv", ["check", "--write-report", *flags])
+    with pytest.raises(SystemExit, match="2"):
+        check.main()
+    assert "4 of 4 core messages still need human review" in capsys.readouterr().err
+    assert not report.exists()
+
+
+def test_dynamic_references_follow_real_validation_codes(tmp_path, monkeypatch):
+    monkeypatch.setattr(check, "WEB", tmp_path)
+    (tmp_path / "index.html").write_text('<span data-i18n="web.example"></span>')
+    (tmp_path / "small-area-request.mjs").write_text(
+        'throw new SmallAreaValidationError("newcode", "New error");'
+    )
+    (tmp_path / "render.mjs").write_text(
+        "const id = `web.smallarea.error.${error.code}`;"
+    )
+    assert set(check._message_references()) == {
+        "web.example",
+        "web.smallarea.error.newcode",
+    }

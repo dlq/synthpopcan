@@ -1,9 +1,9 @@
 # Web dynamic-message review and French review handoff
 
-The `1.3.0` core web preview uses presentation registry version 5. This is a
-review of message identity and data boundaries, not human approval of the
-French translations. All French catalogue entries remain draft, and no covered
-messages are claimed until a qualified human records the review.
+This November review covered message identity and data boundaries in
+presentation registry version 5. The French translations were drafts at
+that point. See the [December approval and acceptance record](web-french-audit-2026-12-29.md#approval-and-acceptance)
+for the reviewed core catalogue.
 
 ## Dynamic messages
 
@@ -40,5 +40,4 @@ its provenance, add only accepted IDs to the declared covered set, and run the
 catalogue and distribution checks. Resolve questionable wording with the
 reviewer rather than marking it reviewed automatically. Core acceptance also
 requires packaged wheel and sdist checks, long French layouts, keyboard access,
-fallback and machine-data parity. Those automated checks can be prepared in
-advance, but the review and the `1.3.0` release gate remain open.
+fallback and machine-data parity.

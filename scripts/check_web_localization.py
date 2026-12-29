@@ -1,4 +1,4 @@
-"""Validate the draft web catalogues and guard the pilot presentation module."""
+"""Check core web translations and require reviewed coverage for release."""
 
 from __future__ import annotations
 
@@ -6,8 +6,10 @@ import argparse
 import collections
 import csv
 import datetime
+import hashlib
 import json
 import re
+import tomllib
 from pathlib import Path
 
 from audit_web_literals import ROOT, inventory_file
@@ -17,6 +19,8 @@ POLICY = ROOT / "scripts/web_localization_policy.json"
 REPORT = ROOT / "docs/records/web-localization-coverage.json"
 ID = re.compile(r"^[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*)+$")
 NAME = re.compile(r"^[a-z][a-z0-9_]*$")
+CORE_PATHS = ("shared", "ipf", "model", "small_area")
+LOCALES = ("en-CA", "fr-CA")
 
 
 def unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -59,7 +63,7 @@ def _validate_provenance(msgid: str, entry: dict, covered: list[str]) -> None:
         or provenance.get("review") not in ("draft", "reviewed")
     ):
         raise ValueError(f"invalid provenance: {msgid}")
-    if msgid not in covered:
+    if msgid not in covered and provenance["review"] == "draft":
         return
     reviewer = provenance.get("reviewer")
     if (
@@ -69,7 +73,9 @@ def _validate_provenance(msgid: str, entry: dict, covered: list[str]) -> None:
     ):
         raise ValueError(f"unreviewed covered message: {msgid}")
     try:
-        datetime.date.fromisoformat(provenance["reviewed_on"])
+        date = datetime.date.fromisoformat(provenance["reviewed_on"])
+        if date.isoformat() != provenance["reviewed_on"]:
+            raise ValueError("expected YYYY-MM-DD")
     except (KeyError, TypeError, ValueError) as exc:
         raise ValueError(f"invalid review date: {msgid}") from exc
 
@@ -115,7 +121,7 @@ def validate_catalogues(catalogues: dict, covered: list[str]) -> None:
     if len(covered) != len(set(covered)):
         raise ValueError("duplicate covered ID")
     english = catalogues["en-CA"]
-    for locale in ("en-CA", "fr-CA"):
+    for locale in LOCALES:
         cat = catalogues[locale]
         if (
             (cat.get("schema_version"), cat.get("locale"))
@@ -137,6 +143,64 @@ def validate_catalogues(catalogues: dict, covered: list[str]) -> None:
                 raise ValueError(f"missing covered message: {msgid}")
 
 
+def _core_ids(policy: dict) -> set[str]:
+    """Use the declared scope, independently of what's left in either file."""
+    paths = policy.get("core_paths")
+    if not isinstance(paths, dict) or set(paths) != set(CORE_PATHS):
+        raise ValueError(f"expected core paths: {', '.join(CORE_PATHS)}")
+    required: set[str] = set()
+    for path, ids in paths.items():
+        if (
+            not isinstance(ids, list)
+            or not ids
+            or not all(isinstance(key, str) and ID.fullmatch(key) for key in ids)
+        ):
+            raise ValueError(f"missing or invalid core IDs for {path}")
+        if required.intersection(ids) or len(ids) != len(set(ids)):
+            raise ValueError(f"duplicate core ID in {path}")
+        required.update(ids)
+    return required
+
+
+def _check_ids(expected: set[str], actual: set[str], name: str) -> None:
+    if expected != actual:
+        missing = ", ".join(sorted(expected - actual)[:5]) or "none"
+        extra = ", ".join(sorted(actual - expected)[:5]) or "none"
+        raise ValueError(f"{name} core IDs differ (missing: {missing}, extra: {extra})")
+
+
+def check_core(catalogues: dict, policy: dict, *, require_reviewed: bool) -> dict:
+    """Fail incomplete releases even when the declared covered set is empty."""
+    required = _core_ids(policy)
+    covered = policy["covered_ids"]
+    if not isinstance(covered, list) or not all(isinstance(i, str) for i in covered):
+        raise ValueError("invalid covered IDs")
+    validate_catalogues(catalogues, covered)
+    if policy.get("core_revision") != catalogues["en-CA"]["revision"]:
+        raise ValueError("core policy revision does not match the catalogues")
+    for locale in LOCALES:
+        _check_ids(required, set(catalogues[locale]["messages"]), locale)
+    pending = required.difference(covered)
+    if require_reviewed and pending:
+        raise ValueError(
+            f"{len(pending)} of {len(required)} core messages still need human "
+            f"review for {policy['core_revision']} (including {min(pending)}). "
+            "Review the bilingual worksheet and record approved pairs before release."
+        )
+    return {
+        name: {"required": len(ids), "covered": len(set(ids).intersection(covered))}
+        for name, ids in policy["core_paths"].items()
+    }
+
+
+def release_requires_review(version: str) -> bool:
+    """The preview on the 1.2 line does not promise reviewed core coverage."""
+    match = re.match(r"^(\d+)\.(\d+)\.", version)
+    if not match:
+        raise ValueError(f"invalid project version: {version}")
+    return (int(match[1]), int(match[2])) >= (1, 3)
+
+
 def guard_literals(entries: list[dict], approved: dict[str, int]) -> None:
     """Require review of every changed string expression in the covered adapter."""
     current = collections.Counter(entry["source"] for entry in entries)
@@ -146,17 +210,22 @@ def guard_literals(entries: list[dict], approved: dict[str, int]) -> None:
         )
 
 
-def _message_references(draft_ids: list[str]) -> dict[str, list[str]]:
+def _message_references() -> dict[str, list[str]]:
     """Give reviewers source hints, without inferring coverage from literal IDs."""
     references: dict[str, list[str]] = collections.defaultdict(list)
+    # Read the actual codes the small-area validator emits. Expanding the
+    # prefix from catalogue keys alone would hide newly introduced codes.
+    validation_codes = re.findall(
+        r'new SmallAreaValidationError\(\s*"([a-z0-9]+)"',
+        (WEB / "small-area-request.mjs").read_text(encoding="utf-8"),
+    )
     for path in [WEB / "index.html", *sorted(WEB.glob("*.mjs"))]:
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-            for msgid in re.findall(r"\bweb(?:\.[a-z][a-z0-9]*)+", line):
+            for msgid in re.findall(r"(?<![\w.])web(?:\.[a-z][a-z0-9]*)+", line):
                 hint = f"{path.name}:{number}"
-                if msgid + ".${" in line:
-                    for candidate in draft_ids:
-                        if candidate.startswith(msgid + "."):
-                            references[candidate].append(hint + " (dynamic prefix)")
+                if msgid == "web.smallarea.error" and msgid + ".${error.code}" in line:
+                    for code in validation_codes:
+                        references[f"{msgid}.{code}"].append(hint + " (dynamic prefix)")
                     continue
                 if f'data-i18n-aria-label="{msgid}"' in line:
                     hint += " (accessible label)"
@@ -181,7 +250,7 @@ def _spreadsheet_text(value: str) -> str:
 def write_review_csv(path: Path, catalogues: dict, draft_ids: list[str]) -> None:
     """Export validated drafts without overwriting an existing reviewer's work."""
     english, french = catalogues["en-CA"], catalogues["fr-CA"]
-    references = _message_references(draft_ids)
+    references = _message_references()
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf-8-sig", newline="") as stream:
         writer = csv.DictWriter(
@@ -223,9 +292,53 @@ def write_review_csv(path: Path, catalogues: dict, draft_ids: list[str]) -> None
             )
 
 
+def coverage_report(catalogues: dict, policy: dict, *, require_reviewed: bool) -> dict:
+    paths = check_core(catalogues, policy, require_reviewed=require_reviewed)
+    ids = set(catalogues["en-CA"]["messages"])
+    _check_ids(ids, set(_message_references()), "web source")
+    path = WEB / "localization-ui.mjs"
+    guard_literals(
+        inventory_file(path, ROOT / "node_modules/.bin/biome")["entries"],
+        policy["approved_adapter_literals"],
+    )
+    pending = sorted(ids.difference(policy["covered_ids"]))
+    return {
+        "revision": catalogues["en-CA"]["revision"],
+        "core_paths": paths,
+        "core_review_complete": not pending,
+        "catalogue_sha256": {
+            locale: hashlib.sha256(
+                (WEB / f"messages.{locale}.json").read_bytes()
+            ).hexdigest()
+            for locale in LOCALES
+        },
+        "guarded_literal_module": "src/synthpopcan/web/localization-ui.mjs",
+        "covered_ids": sorted(policy["covered_ids"]),
+        "draft_ids": pending,
+        "counts": {
+            "core_messages": len(ids),
+            "covered_messages": len(policy["covered_ids"]),
+            "draft_messages": len(pending),
+            "untranslated_surface_groups": 4,
+        },
+        "untranslated_surfaces": [
+            "unrecognized server details, worker exceptions and legacy events",
+            "source data, model metadata and third-party attribution",
+            "reproduction commands, raw diagnostics and machine identifiers",
+            "generated reports and standalone maps",
+        ],
+        "note": "Review covers only the listed core web messages. Drafts and untranslated surfaces are excluded.",
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write-report", action="store_true")
+    parser.add_argument(
+        "--require-reviewed",
+        action="store_true",
+        help="Require human approval for every core message (automatic from 1.3.0).",
+    )
     parser.add_argument(
         "--review-csv",
         type=Path,
@@ -235,35 +348,22 @@ def main() -> None:
     args = parser.parse_args()
 
     def load(path: Path) -> dict:
-        return json.loads(path.read_text(), object_pairs_hook=unique_object)
+        return json.loads(
+            path.read_text(encoding="utf-8"), object_pairs_hook=unique_object
+        )
 
-    policy = load(POLICY)
-    catalogues = {loc: load(WEB / f"messages.{loc}.json") for loc in ("en-CA", "fr-CA")}
-    validate_catalogues(catalogues, policy["covered_ids"])
-    path = WEB / "localization-ui.mjs"
-    guard_literals(
-        inventory_file(path, ROOT / "node_modules/.bin/biome")["entries"],
-        policy["approved_adapter_literals"],
-    )
-    ids = sorted(catalogues["en-CA"]["messages"])
-    report = {
-        "revision": catalogues["en-CA"]["revision"],
-        "guarded_literal_module": "src/synthpopcan/web/localization-ui.mjs",
-        "covered_ids": sorted(policy["covered_ids"]),
-        "draft_ids": sorted(set(ids) - set(policy["covered_ids"])),
-        "counts": {
-            "covered_messages": len(policy["covered_ids"]),
-            "draft_messages": len(set(ids) - set(policy["covered_ids"])),
-            "untranslated_surface_groups": 4,
-        },
-        "untranslated_surfaces": [
-            "unrecognized server details, worker exceptions and legacy events",
-            "source data, model metadata and third-party attribution",
-            "reproduction commands, raw diagnostics and machine identifiers",
-            "generated reports and standalone maps",
-        ],
-        "note": "Draft translations are a preview and are not reviewed coverage.",
-    }
+    try:
+        version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"][
+            "version"
+        ]
+        catalogues = {loc: load(WEB / f"messages.{loc}.json") for loc in LOCALES}
+        report = coverage_report(
+            catalogues,
+            load(POLICY),
+            require_reviewed=args.require_reviewed or release_requires_review(version),
+        )
+    except (KeyError, OSError, ValueError) as exc:
+        parser.error(f"Web localization check failed: {exc}")
     text = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     if args.write_report:
         REPORT.write_text(text)
@@ -271,7 +371,11 @@ def main() -> None:
         raise SystemExit(
             "Web localization coverage report is stale; rerun with --write-report."
         )
-    print("Web localization catalogue and scoped literal guard passed.")
+    print(
+        "Web localization checks passed. "
+        f"{len(report['covered_ids'])} of {report['counts']['core_messages']} "
+        f"core messages covered, {len(report['draft_ids'])} pending human review."
+    )
     if args.review_csv:
         try:
             write_review_csv(args.review_csv, catalogues, report["draft_ids"])

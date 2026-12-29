@@ -38,17 +38,16 @@ education, labour-force status, and annual work activity for both 2016 and
 not-applicable category. These are additional, coarsened margins, not proof
 that every geography or every underlying field is locally represented.
 
-For the planned 1.2.0 scope, the four conditional families have bounded
-acceptance evidence for the reviewed tract packs and compatible inputs;
-the individual family implementation gates are complete. The named non-tract joint fits
+The four conditional families released in `1.2.0` have bounded acceptance
+evidence for the reviewed tract packs and compatible inputs. The named non-tract joint fits
 are bounded research evidence using explicitly supplied targets; no built-in
 conditional CSD, ADA, or DA pack is claimed. Marital-status DA and ADA fits
 using all-resident rows are approximate, and direct private-household DA/ADA
 marital-status packs and five-family 2016 ADA acceptance are deferred. The
 published percentages for mortgage and subsidy remain candidates for a
-separate approximate tier, not admitted controls. Language, place of birth,
-and income candidates remain validation or research candidates until their
-crosswalk and universe reviews are accepted. The five fields without matching
+separate approximate tier. In `1.3.0`, mother tongue, home language, immigrant
+place of birth, employment income and total income remain limited to validation.
+The five fields without matching
 distributions listed below remain uncontrolled by these packs.
 
 ## Geography Coverage

@@ -1,8 +1,30 @@
 {
   "revision": "core-review-1",
+  "core_paths": {
+    "shared": {
+      "required": 28,
+      "covered": 28
+    },
+    "ipf": {
+      "required": 91,
+      "covered": 91
+    },
+    "model": {
+      "required": 51,
+      "covered": 51
+    },
+    "small_area": {
+      "required": 147,
+      "covered": 147
+    }
+  },
+  "core_review_complete": true,
+  "catalogue_sha256": {
+    "en-CA": "29fc530648f2bc06687341f60f28b3788055fcac1e4bb44046f0147a1133d3ea",
+    "fr-CA": "02fe7dce606f004eea088392f48d45bfc1ec248fb82770c9e438f16846e42b05"
+  },
   "guarded_literal_module": "src/synthpopcan/web/localization-ui.mjs",
-  "covered_ids": [],
-  "draft_ids": [
+  "covered_ids": [
     "web.fallback.error",
     "web.fallback.progress",
     "web.ipf.completed",
@@ -321,9 +343,11 @@
     "web.workflow.model",
     "web.workflow.smallarea"
   ],
+  "draft_ids": [],
   "counts": {
-    "covered_messages": 0,
-    "draft_messages": 317,
+    "core_messages": 317,
+    "covered_messages": 317,
+    "draft_messages": 0,
     "untranslated_surface_groups": 4
   },
   "untranslated_surfaces": [
@@ -332,5 +356,5 @@
     "reproduction commands, raw diagnostics and machine identifiers",
     "generated reports and standalone maps"
   ],
-  "note": "Draft translations are a preview and are not reviewed coverage."
+  "note": "Review covers only the listed core web messages. Drafts and untranslated surfaces are excluded."
 }

@@ -4,16 +4,30 @@ All notable public changes to SynthPopCan are tracked here.
 
 ## Unreleased
 
-- Revise Canadian French web preview messages and clarify recovery steps for
-  unavailable models and insufficient disk space. Show small residuals without
-  rounding them to zero and preserve source labels when switching languages.
-  Human review of the French drafts is pending.
+## 1.3.0 - 2026-12-29
+
+- Extend the Canadian French web preview to navigation, IPF, model discovery
+  and generation, small-area calibration and run history. Switching languages
+  preserves source labels, saved runs and numerical results. All 317 core
+  French messages have passed human review. The CLI, reports and maps retain
+  their existing languages.
+- Clarify recovery steps for unavailable models and insufficient disk space.
+  Show small residuals without rounding them to zero.
+- Keep long French step labels, preflight details and small-area navigation
+  within their panels on narrow screens. Preserve keyboard access to field help.
+- Accept the verified French and English layouts for 2016 and 2021 Census
+  tract Profile CSVs and ZIP archives in small-area preparation. Automatic
+  Profile downloads still request English files.
+- Identify SynthPopCan and its version in Statistics Canada Web Data Service
+  requests and table downloads.
+- Add Python 3.15 to the supported and tested Python 3.11–3.15 range.
 - Defer loading pandas and the local server until needed, reducing startup
   time for basic imports and CLI help. Installation options are unchanged.
-- Use coordinated regional repair by default for prepared municipal pools
-  in `synthpopcan geo fit-region` and `synthpopcan.regional.fit_region`.
-  Report household reuse, retained starts and two-person renter-share errors.
-  The municipal-only comparison remains available.
+- Add `synthpopcan geo fit-region` and `synthpopcan.regional.fit_region` for
+  prepared 2021 municipal pools with the `performance` extra. Coordinated
+  regional repair runs by default. Use `--municipal-only` to compare municipal
+  fits alone. Reports show household reuse, retained starts and errors in
+  two-person renter shares.
 - Add matched duplicate removal to prepared regional fits when the
   shared `child_language_match` vector is supplied. Report the number
   of local copies removed and households replaced. Older inputs keep
@@ -24,6 +38,9 @@ All notable public changes to SynthPopCan are tracked here.
   before the first change in a repair.
 - Report repeated candidates within areas during linked calibration and
   reject malformed training records before building models.
+- Keep mother tongue, home language, immigrant place of birth, employment
+  income and total income in validation. The 24 built-in control packs are
+  unchanged.
 
 ## 1.2.1 - 2026-11-15
 

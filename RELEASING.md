@@ -13,19 +13,22 @@ record under `docs/records/`.
 
 1. Confirm the working tree is clean.
 
-1. Run local verification:
+1. For `1.3.0` and later, apply the [human review decisions](docs/records/web-french-audit-2026-12-29.md)
+   before changing the version. Match each decision to the current English
+   and French wording. Record the reviewer and date on both entries, list
+   approved IDs in `scripts/web_localization_policy.json` and regenerate
+   the [coverage report](docs/records/web-localization-coverage.json).
+   Confirm no required message is pending.
 
    ```bash
-   ./scripts/check.sh
-   UV_LOCKED=1 sh scripts/check-correctness.sh
-   uv lock --check
-   uv build
-   sh scripts/check-wheel.sh
+   npm ci
+   uv run --locked --no-dev python scripts/check_web_localization.py --require-reviewed
    ```
 
-   Run the distribution checks with a fresh `dist/` containing exactly the one
-   wheel and one sdist just built. The smoke check deliberately refuses stale,
-   additional, or ambiguously versioned SynthPopCan distributions.
+   The strict check can run on a preview checkout. The local and CI checks
+   enforce it automatically once the project version reaches `1.3.0`.
+   Recheck edited wording and disclose the remaining untranslated surfaces
+   in the release notes. CLI and generated files retain their own languages.
 
 1. Update `CHANGELOG.md`.
 
@@ -53,12 +56,30 @@ record under `docs/records/`.
    and builds the archived record from `.zenodo.json` alone — keep both files
    accurate, but remember only the latter reaches the DOI record.
 
-1. Commit the release changes.
+1. Run local verification on the final versioned files.
 
-1. Create an annotated release tag from the verified release commit.
+   ```bash
+   npx playwright install --only-shell chromium
+   ./scripts/check.sh
+   UV_LOCKED=1 sh scripts/check-correctness.sh
+   uv lock --check
+   uv build
+   sh scripts/check-wheel.sh
+   sh scripts/check-wheel.sh --web-only
+   ```
 
-1. Push `main`, confirm GitHub CI passes for the release commit, then push the
-   tag.
+   Run the distribution checks with a fresh `dist/` containing exactly the one
+   wheel and one sdist just built. The smoke check deliberately refuses stale,
+   additional, or ambiguously versioned SynthPopCan distributions.
+   The web check compares every web asset across the source, both archives
+   and the installed wheel, then runs the browser scenarios from that wheel
+   in an isolated workspace. The required Web assets job does this on the
+   exact commit used for CI.
+
+1. Commit the release changes and push `main`. Verify CI and CodeQL on
+   the exact commit, including the installed browser scenarios.
+
+1. Create and push the annotated release tag for that verified commit.
 
 1. Create a GitHub Release from the tag using the matching `CHANGELOG.md` entry.
    Confirm it is neither a draft nor a prerelease and is marked latest.

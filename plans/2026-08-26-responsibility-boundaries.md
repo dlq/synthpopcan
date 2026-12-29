@@ -4,8 +4,8 @@ Status: active maintenance\
 Created: 2026-08-26\
 Last updated: 2026-12-29\
 Target: initial bounded tranche in `1.2.0`, then an ongoing `1.x` ratchet\
-Next action: verify the lean test environments in hosted CI and maintain the
-supported-symbol documentation ratchet. Archive extraction remains deferred.\
+Next action: maintain the verified test environments and supported-symbol
+documentation checks. Archive extraction remains deferred.\
 Roadmap: [PLANS.md](../PLANS.md) | [Plan index](README.md) |
 [Release train](2026-08-19-post-1-0-release-train.md)
 
@@ -221,14 +221,22 @@ owned by successor plans.
 The [2026-12-29 inventory](../docs/records/dependency-review-2026-12-29.md)
 includes the runtime, both extras, development and build tooling, and the
 browser toolchain. The matched trials support keeping SciPy, Numba and Polars
-in `performance` and keeping model authoring in `model-build`. The first
-changes defer pandas and server imports and reduce installations in the
-Python and web jobs. Verify the hosted matrix before closing `DEP-02`.
+in `performance` and keeping model authoring in `model-build`.
+
+Commit [`c8a1090`](https://github.com/dlq/synthpopcan/commit/c8a1090c0f7c033bd0acdbbd6b7b5a5ee183039c)
+defers pandas and server imports. The Python matrix uses the `test` group
+with `performance` and the web job uses core Python dependencies.
+[Hosted CI](https://github.com/dlq/synthpopcan/actions/runs/52613073611)
+passed for Python 3.11–3.15, web assets, quality and clean installation.
+The Python 3.12 coverage job recorded 3,574 passes, seven skips and 95.54%
+coverage. [CodeQL](https://github.com/dlq/synthpopcan/actions/runs/52613071949)
+passed for Python, JavaScript/TypeScript and GitHub Actions. This closes
+`DEP-02` for that commit. A future release commit still requires its own checks.
 
 | ID | Status | Depends on | Deliverable | Acceptance |
 | --- | --- | --- | --- | --- |
 | `DEP-01` | `done` | Current performance work complete | Full dependency inventory and keep, remove, replace, or reclassify recommendations | Every direct dependency has concrete callsites and supported features, transitive costs, licensing and maintenance implications, measured installation/startup/runtime costs where material, alternatives, and a justified core/extra/development classification. Measure SciPy's calibration benefit with and without support augmentation using the same candidate pool, targets, and seeds. Compare feasibility, fractional and integer residuals, runtime, and memory. |
-| `DEP-02` | `in progress` | `DEP-01` reviewed decisions | Independently reviewable dependency simplifications | Each change preserves supported workflows, numerical and statistical acceptance evidence, Python compatibility, licensing, and machine contracts. Core and affected optional installations pass clean-environment smoke tests. Lockfile, packaging, CI, and documentation agree. |
+| `DEP-02` | `done` | `DEP-01` reviewed decisions | Independently reviewable dependency simplifications | Each change preserves supported workflows, numerical and statistical acceptance evidence, Python compatibility, licensing, and machine contracts. Core and affected optional installations pass clean-environment smoke tests. Lockfile, packaging, CI, and documentation agree. |
 
 Do not treat the presence of a dependency, or a possible standard-library
 replacement, as sufficient evidence for keeping or removing it. Record the

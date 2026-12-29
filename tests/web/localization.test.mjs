@@ -62,8 +62,8 @@ test("durable interruption events replay in either language without changing evi
   assert.equal(JSON.stringify(events), saved);
 });
 
-test("small-area convergence warnings use the correct French number form", () => {
-  const catalogues = Object.fromEntries(
+function webCatalogues() {
+  return Object.fromEntries(
     ["en-CA", "fr-CA"].map((locale) => [
       locale,
       JSON.parse(
@@ -74,7 +74,34 @@ test("small-area convergence warnings use the correct French number form", () =>
       ),
     ]),
   );
-  const runtime = createLocalizationRuntime({ catalogues });
+}
+
+test("each core message renders in both locales without a silent fallback", () => {
+  const catalogues = webCatalogues();
+  const diagnostics = [];
+  const runtime = createLocalizationRuntime({
+    catalogues,
+    onDiagnostic: (code) => diagnostics.push(code),
+  });
+  const values = { number: 2, text: "001 <label>", date: "2021-05-11T00:00:00Z" };
+  for (const locale of ["en-CA", "fr-CA"]) {
+    assert.equal(runtime.setLocale(locale), locale);
+    for (const [id, message] of Object.entries(catalogues["en-CA"].messages)) {
+      const params = Object.fromEntries(
+        Object.entries(message.parameters).map(([name, type]) => [name, values[type]]),
+      );
+      const rendered = runtime.translate(id, params);
+      assert.deepEqual(diagnostics, [], `${locale}: ${id}`);
+      assert.ok(rendered.trim() && !rendered.includes(id), `${locale}: ${id}`);
+      if (message.kind === "text" && Object.keys(params).length === 0) {
+        assert.equal(rendered, catalogues[locale].messages[id].value);
+      }
+    }
+  }
+});
+
+test("small-area convergence warnings use the correct French number form", () => {
+  const runtime = createLocalizationRuntime({ catalogues: webCatalogues() });
   runtime.setLocale("fr-CA");
   assert.match(
     runtime.translate("web.smallarea.warning", { count: 1 }),
@@ -83,6 +110,14 @@ test("small-area convergence warnings use the correct French number form", () =>
   assert.match(
     runtime.translate("web.smallarea.warning", { count: 2 }),
     /2 régions n’ont pas convergé/,
+  );
+  const million = new Intl.NumberFormat("fr-CA").format(1_000_000);
+  assert.equal(
+    runtime.translate("web.smallarea.warning", { count: 1_000_000 }),
+    webCatalogues()["fr-CA"].messages["web.smallarea.warning"].forms.many.replace(
+      "{count}",
+      million,
+    ),
   );
 });
 const plural = (one, other, extra = {}) => ({

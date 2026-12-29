@@ -1,10 +1,10 @@
-# Web Localization Contract for 1.2.0
+# Web Localization Contract
 
 The `1.2.0` foundation includes the browser presentation runtime, distribution
-checks and scoped literal guard. The development version has
-[317 draft French messages](records/web-french-audit-2026-12-29.md) for
+checks and scoped literal guard. Version `1.3.0` includes
+[317 reviewed French messages](records/web-french-audit-2026-12-29.md#approval-and-acceptance) for
 navigation, run history, IPF, model generation and small-area workflows.
-Human review and verification of the reviewed distribution are pending.
+The preview label reflects the remaining gaps outside this core set.
 
 The scope is the local-web client. CLI and public-documentation localization
 are deferred. The [role review](records/localization-role-review-2026-11-14.md)
@@ -140,16 +140,15 @@ French and English 2016 and 2021 tract Profile formats are supported as input;
 other geographies and revisions require separate review. Selecting the web
 language does not translate source data or select an input language.
 The [bilingual Profile input follow-up](https://github.com/dlq/synthpopcan/blob/main/plans/2026-08-01-expanded-small-area-controls.md#bilingual-census-profile-input-follow-up)
-tracks the source review and the intended ingestion work.
+records the source review and supported input formats.
 
 ## Missing Entries and Fallback
 
-A 1.2.0 catalogue skeleton may declare a surface or message untranslated. An
-entry becomes **covered** only when both locale entries and their required
-forms, parameters and review metadata pass validation. CI fails for a missing
-or invalid entry *inside the declared covered set*; the coverage report counts
-and names excluded or untranslated surfaces. This reconciles partial 1.2.0
-coverage with the later requirement that covered messages never leak IDs.
+The `1.2.0` catalogue allowed untranslated entries. From `1.3.0`, CI requires
+every declared core message in both languages. An entry becomes **covered**
+only when both locale entries and their required forms, parameters and review
+metadata pass validation. The coverage report counts and names remaining
+untranslated surfaces.
 
 At runtime, a missing or invalid French entry falls back to the valid English
 entry for that ID. Invalid arguments or a corrupt entry must not expose the ID,
@@ -207,13 +206,44 @@ review provenance, pseudo-localization, and English fallback for declared gaps.
 `I18N12-05` adds a scoped static guard and a machine-readable coverage report;
 uncovered modules remain explicitly listed rather than being claimed as covered.
 
-Run `uv run python scripts/check_web_localization.py` after `npm ci` to check
-the catalogues, guarded pilot adapter, and
-[coverage report](records/web-localization-coverage.json). The guard detects
-changes to literal expressions in `localization-ui.mjs`; it does not claim to
-guard the rest of the web interface. Use `--write-report` to regenerate the
-report after reviewing a policy or catalogue change. Draft project translations
-must not be marked covered without a reviewer and review date.
+### Core web acceptance for 1.3.0
+
+The policy in `scripts/web_localization_policy.json` names a catalogue
+revision and assigns each required message to one of four paths. The
+`core-review-1` scope has 28 shared messages, 91 for IPF, 51 for models
+and 147 for small areas. Shared labels are counted once. Even the preview
+check requires the complete list in both catalogues and checks references
+in the web client, including validation codes supplied at runtime. Deleting
+the same message from both catalogues cannot silently reduce the scope.
+The separate literal guard applies to `localization-ui.mjs` only.
+
+After `npm ci`, run the following from the checkout.
+
+```bash
+uv run --locked --no-dev python scripts/check_web_localization.py
+npm run test:web:coverage
+```
+
+The [coverage report](records/web-localization-coverage.json) binds the
+revision, both file hashes, counts per path, covered IDs, drafts and
+remaining untranslated surfaces. Unit tests render every message in both
+locales and detect unexpected fallback. Unknown external messages and
+historical data still follow the fallback rules above.
+
+Transfer an approval only after checking the [review worksheet](records/web-french-audit-2026-12-29.md)
+against both current entries. Record `reviewed`, the reviewer and the
+`YYYY-MM-DD` date on both sides of each approved pair. Add the ID to
+`covered_ids`. For wording changes, recheck the affected pairs and keep
+the catalogue and policy revisions aligned. Run the checker with
+`--write-report` to update the evidence. This operation grants no approvals.
+
+Use `--require-reviewed` before a release. A single missing approval blocks
+this check. Local checks and the required CI web job enforce it automatically
+for project versions from `1.3.0` onward. After a fresh `uv build`, run
+`sh scripts/check-wheel.sh --web-only` with Chromium installed. It checks
+asset parity in both archives and runs the browser scenarios against an
+isolated installation of the wheel. Rehearsals with draft wording establish
+packaging and behaviour only. Repeat on the reviewed release candidate.
 
 The implementation must demonstrate all of the following:
 

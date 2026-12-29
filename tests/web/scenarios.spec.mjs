@@ -147,6 +147,77 @@ async function readHorizontalLayout(page) {
   });
 }
 
+async function expectTextToFit(elements) {
+  // Text can cross a neighbouring column even when the page itself fits.
+  await expect(elements.first()).toBeVisible();
+  const overflow = await elements.evaluateAll((nodes) =>
+    nodes
+      .filter((node) => node.scrollWidth > node.clientWidth)
+      .map((node) => node.textContent.trim()),
+  );
+  expect(overflow).toEqual([]);
+}
+
+test("French step labels and model preflight cards fit beside run history", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await openWorkbench(page);
+  await page.locator("#web-locale").selectOption("fr-CA");
+  await page.locator("#new-run").press("Enter");
+  await expect(page.locator("#run-steps")).toHaveAccessibleName(
+    "Étapes de l’exécution IPF",
+  );
+  await expectTextToFit(page.locator("#run-steps li"));
+  await page
+    .getByRole("button", { name: /Utiliser les fichiers de démonstration/ })
+    .press("Tab");
+  await expect(page.locator("#start-model-workflow")).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#run-steps")).toHaveAccessibleName(
+    "Étapes de l’exécution du modèle",
+  );
+  await page.locator("#run-model-select").selectOption("demo-linked-household-person");
+  await page.getByRole("button", { name: /Vérifier le modèle/ }).press("Enter");
+  await expect(page.locator("#preflight-results")).toContainText(
+    "Examen de la confidentialité",
+  );
+  await expectTextToFit(page.locator("#preflight-results > div"));
+});
+
+test("French small-area controls and keyboard help fit a narrow screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openWorkbench(page);
+  await page.locator("#web-locale").press("f");
+  await page.locator(".legacy-tools summary").press("Enter");
+  await page.keyboard.press("Tab");
+  const prepare = page.getByRole("button", {
+    name: "Préparer une synthèse pour les petites régions",
+  });
+  await expect(prepare).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expectTextToFit(
+    page.locator('[data-workflow-panel="small-area"] > .panel-heading'),
+  );
+  await expectTextToFit(page.locator(".conditional-controls label"));
+  await page.getByRole("button", { name: "Retour aux exécutions" }).press("Tab");
+  const help = page.getByRole("note", { name: /Ce modèle publié relie les ménages/ });
+  const popup = help.locator(".help-popup");
+  await expect(help).toBeFocused();
+  await expect(popup).toHaveCSS("opacity", "1");
+  await expect(popup).toBeInViewport({ ratio: 1 });
+  await expectTextToFit(popup);
+  await page.keyboard.press("Tab");
+  await expect(popup).toHaveCSS("opacity", "0");
+  const model = page.locator("#small-area-premade-model");
+  await expect(model).toBeFocused();
+  await expect(model).toHaveAccessibleName(
+    "Modèle préparé pour les ménages et les personnes",
+  );
+});
+
 test("IPF presentation switches languages without changing the completed run", async ({
   page,
 }) => {
