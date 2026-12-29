@@ -5,6 +5,51 @@ from dataclasses import dataclass
 import numpy as np
 
 
+def _check_template(template: np.ndarray) -> None:
+    if (
+        template.shape != (7, 7)
+        or not np.isfinite(template).all()
+        or (template < 0).any()
+        or np.triu(template, 1).any()
+        or not np.allclose(template.sum(axis=1), 1)
+    ):
+        raise ValueError("Supply one child-count distribution for each size.")
+
+
+def fractional_child_shares(
+    size: np.ndarray,
+    children: np.ndarray,
+    weights: np.ndarray,
+    template: np.ndarray,
+) -> np.ndarray:
+    """Estimate local under-15 preferences by size from the fractional fit.
+
+    Use the training row only for sizes with no positive weight. The
+    resulting proportions are soft preferences for integer selection.
+    Never substitute them for the observed municipal age counts.
+    """
+    _check_template(template)
+    if (
+        size.ndim != 1
+        or size.shape != children.shape
+        or size.shape != weights.shape
+        or size.dtype.kind not in "iu"
+        or children.dtype.kind not in "iu"
+        or ((size < 1) | (size > 7)).any()
+        or ((children < 0) | (children >= size)).any()
+        or not np.isfinite(weights).all()
+        or (weights < 0).any()
+        or not (weights > 0).any()
+    ):
+        raise ValueError(
+            "Check household sizes, under-15 counts and fractional weights."
+        )
+    keys = np.ravel_multi_index((size - 1, children), (7, 7))
+    counts = np.bincount(keys, weights=weights, minlength=49).reshape(7, 7)
+    mass = counts.sum(axis=1, keepdims=True)
+    return np.divide(counts, mass, out=template.astype(float), where=mass > 0)
+
+
 @dataclass(frozen=True)
 class ChildAllocation:
     """Counts indexed by tenure, household size minus one and number under 15."""
@@ -31,14 +76,7 @@ class ChildAllocation:
 
     def template_residual(self, template: np.ndarray) -> np.ndarray:
         """Return the original pooled composition residuals for each size."""
-        if (
-            template.shape != (7, 7)
-            or not np.isfinite(template).all()
-            or (template < 0).any()
-            or np.triu(template, 1).any()
-            or not np.allclose(template.sum(axis=1), 1)
-        ):
-            raise ValueError("Supply one child-count distribution for each size.")
+        _check_template(template)
         pooled = self.actual.sum(axis=0)
         return pooled - template * pooled.sum(axis=1, keepdims=True)
 

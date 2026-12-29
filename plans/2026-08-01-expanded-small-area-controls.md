@@ -2,10 +2,10 @@
 
 Status: active maintenance; `1.1.0` broad and `1.2.0` conditional controls released\
 Created: 2026-08-01\
-Last updated: 2026-12-28\
+Last updated: 2026-12-29\
 Target: preserve released packs; evaluate evidence-qualified later control families\
-Next action: [test additional regions](#next-regional-pilot) before further
-Québec tuning. Continue seeking CO-2613 guidance and independent local evidence.\
+Next action: [validate the housing and large-household pilots on reserved sites](#next-regional-pilot).
+Continue seeking CO-2613 guidance and independent local evidence.\
 Roadmap: [PLANS.md](../PLANS.md) | [Plan index](README.md)
 
 Release sequencing and confidence are defined in the
@@ -1580,13 +1580,56 @@ Report adjusted control residuals and raw source differences separately
 from mean errors on preferences and external comparisons. Include the
 denominators, upper tail and largest local misses for each study.
 
-Validate on a genuinely unseen eligible panel before extending to other inputs.
-Compare a single processing order with sharing alternatives across
-orders, and measure the full cost from identical inputs. Check the
-remaining time limits and two-person rental housing discrepancies
-without introducing municipality-specific retries. The three
+The [eleven-site validation](../docs/records/municipal-validation-2026-12-29.md)
+added four Manitoba and five B.C. sites with different proportional and
+even adjustments. All 72 fits matched the 54 adjusted cells per site in
+descending household-count order. Joint generation improved the match to
+regional household language agreement in 30 of 36 pairs. The two new
+eastern sites qualified only for broad controls. Southgate's seven-person
+concentration and two-person rental error were visible before swaps.
+
+The [western follow-up](../docs/records/western-housing-and-composition-2026-12-29.md)
+replayed all three processing orders with frozen inputs. Sharing alternatives
+saved one local copy at more than triple the cost of the descending replay.
+Use descending household counts for further studies. Track reuse after
+late timeouts and repeat the same order when estimating variability.
+Keep zero-cost housing separate during pricing and check seven-person
+shortlist support before initial fitting. Local fractional child preferences
+reduced the average large-household child-presence gap to under one
+percentage point in both provinces.
+
+The [Prairie study](../docs/records/prairie-validation-2026-12-29.md)
+tests peer cost estimates and local child preferences separately on the
+26 reserved sites. Four failed the candidate or tenure-reference checks.
+Track child-to-adult agreement, education and rental housing as well as
+reuse before combining interventions. Guarded child exchanges still need
+a separate test on fresh sites. Retain sparse rental tables for evaluation. The three
 supplemental Québec sites had earlier exposure and the 23 unused sites
 failed the current feasibility checks.
+
+The [owner template study](../docs/records/prairie-owner-support-2026-12-29.md)
+recovered 43 previously excluded training layouts across the two
+provinces. Saskatchewan's five-person owner child-presence gap grew
+even as the distribution in six- and seven-person homes improved against
+training. Seek independent counts by exact size, tenure and number of
+children before making either the revised generation or local child
+preferences a default.
+
+The [reuse and language study](../docs/records/prairie-reuse-and-language-2026-12-29.md)
+found that all 18 local repeats could be removed while preserving the
+existing child and language distributions. The
+[fresh municipal comparison](../docs/records/fresh-municipal-exchanges-2026-12-29.md)
+removed all 41 local repeats in 64 fits with 43 replacements. Cross-area
+reuse stayed at two. Evaluate matched removal as a separate step after
+regional repair. Retain a feasible start, check every reservation and
+reprice the region before accepting a change. Keep language preferences
+experimental and assess child matching separately from unanimity.
+
+Check whether a size and tenure group with zero exact-size support
+can use the existing wider owner pool before generation assigns it
+zero households. Repeat the support screen without changing the age,
+education, bedroom or reference requirements. Preserve any remaining
+exclusions, including conflicts unrelated to household size.
 
 Reserve further validation sites before tuning. Recover missing
 training-supported large-renter combinations where possible. Check older single-owner
@@ -1594,11 +1637,10 @@ reuse, zero-cost status during legacy Ontario pricing and large renter
 language support in both comparison regions. Seek comparable municipal
 private-household language sources.
 
-1. **Select sites before fitting.** Extend the 2021 New Brunswick and
-   Ontario study beyond the initial 85–2,215 household range. Include
-   bilingual, predominantly English and multilingual communities and larger
-   urban centres. Then add
-   a Prairie and a Pacific comparison. Record screened, eligible and excluded
+1. **Select sites before fitting.** Treat the Saskatchewan and Alberta
+   panel as previously evaluated. Seek additional bilingual
+   and multilingual communities and larger urban centres with compatible
+   private-household sources. Record screened, eligible and excluded
    sites by region, including suppression, source gaps and infeasibility.
    Identify remaining coverage gaps for Atlantic Canada and the North.
 1. **Check transferability.** Verify private-household universes, language

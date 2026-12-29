@@ -6,6 +6,7 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
+from scripts.regional_repeat_exchange import replace_repeats
 from synthpopcan._municipal_fit import (
     Municipality,
     Pool,
@@ -53,6 +54,57 @@ def test_both_tenures_improve_and_all_cells_hold(case):
     np.testing.assert_array_equal(site.cells @ counts, site.targets)
     np.testing.assert_array_equal(site.baseline, [1, 0, 1, 0])
     assert choice.initial - choice.objective == pytest.approx(20)
+
+
+@pytest.mark.parametrize(
+    "block", [None, "other municipality", "veto", "score", "match"]
+)
+def test_offline_exchange_preserves_composition_and_falls_back_safely(case, block):
+    pytest.importorskip("scipy.optimize")
+    site, pool = case
+    # Owners have two adults and a child. Their flag counts agree, but
+    # the child's match with an adult depends on the linked roster.
+    a = site.cells.copy()
+    a[1, :2] = 0
+    a[[2, 34, 51], :2] = 1
+    start = np.array([2, 0, 1, 0])
+    others = np.zeros_like(start)
+    matched = np.ones(4, dtype=bool)
+    penalty = np.zeros(4)
+    if block == "other municipality":
+        others[1] = 1
+    elif block == "veto":
+        pool.veto[1] = True
+    elif block == "score":
+        penalty[1] = 100
+    elif block == "match":
+        matched[1] = False
+    site = replace(
+        site,
+        cells=a,
+        targets=a @ start,
+        baseline=start,
+        adult_reference=start,
+        weights=np.array([1.0, 1.0, 0.5, 0.5]),
+        penalty=penalty,
+    )
+    result = replace_repeats(site, pool, start, others, matched)
+    np.testing.assert_array_equal(result, start if block else [1, 1, 1, 0])
+    np.testing.assert_array_equal(a @ result, site.targets)
+    np.testing.assert_array_equal(start, [2, 0, 1, 0])
+    np.testing.assert_array_equal(pool.protected, [1, 0, 1, 0])
+
+
+def test_offline_exchange_checks_inputs_even_for_unique_placements(case):
+    site, pool = case
+    other = np.zeros(4, dtype=int)
+    matched = np.ones(4, dtype=bool)
+    with pytest.raises(ValueError, match="placement counts"):
+        replace_repeats(site, pool, site.baseline, other - 1, matched)
+    with pytest.raises(ValueError, match="child matches"):
+        replace_repeats(site, pool, site.baseline, other, matched[1:])
+    result = replace_repeats(site, pool, site.baseline, other, matched)
+    np.testing.assert_array_equal(result, site.baseline)
 
 
 @pytest.mark.parametrize("block", ["prior", "later", "veto", "unsupported"])

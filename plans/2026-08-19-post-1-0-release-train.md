@@ -2,7 +2,7 @@
 
 Status: active maintenance; `1.2.0` released\
 Created: 2026-08-19\
-Last updated: 2026-12-27\
+Last updated: 2026-12-29\
 Target: bounded `1.x` feature releases with patch releases as needed\
 Next action: arrange human French review and seek CO-2613 small-count
 guidance, with dependency review in parallel\
@@ -199,12 +199,20 @@ profile:
 - total-income bands.
 
 The first [regional comparison beyond Québec](2026-08-01-expanded-small-area-controls.md#next-regional-pilot)
-tested broad controls in New Brunswick and Ontario. The Profile language
-comparisons remain exploratory pending comparable private-household sources.
-Use it to start the [linked population audit](2026-08-02-methodological-validation-and-uncertainty.md#linked-population-audit)
-of all household and person fields, including uncontrolled relationships.
-These studies inform control and model decisions independently of the web
-localization schedule.
+tested broad controls in New Brunswick and Ontario. The
+[eleven-site follow-up](../docs/records/municipal-validation-2026-12-29.md)
+added two larger eastern sites and tested the prepared fitter in Manitoba
+and British Columbia. The Profile language comparisons remain exploratory
+pending comparable private-household sources.
+For each proposed control, check the individual and household relationships
+it could distort. For example, an income control needs evidence on earnings
+by work activity, while a language control needs evidence on agreement
+within households. Resolve material issues or defer the affected family.
+
+The broader [individual and household plausibility audits](2026-08-02-methodological-validation-and-uncertainty.md#linked-population-audit)
+can continue across releases. Completing them is outside the `1.3.0`
+acceptance criteria. Core web localization can proceed independently.
+Route confirmed defects in released behaviour through normal maintenance.
 
 Multiple responses, immigrant-only detail, numeric banding, zero and negative
 income, and vintage-specific classifications make this a distinct method and
@@ -255,10 +263,10 @@ Patch releases continue independently when warranted.
 
 | Priority | Work | Sequencing and dependency | Decision or acceptance |
 | --- | --- | --- | --- |
-| 1 | Core web localization (`1.3.0`) | `I18N13-01`–`I18N13-06` complete; human French review and distribution acceptance follow | Ship only reviewed `en-CA`/`fr-CA` coverage; keep machine output and persisted evidence stable. Human French review is a release dependency. |
+| 1 | Core web localization (`1.3.0`) | `I18N13-01`–`I18N13-06` complete. The [review worksheet](2026-08-19-bilingual-localization.md#canadian-french-review-worksheet-i18n13-07) and a distribution rehearsal are ready. | Human French review and acceptance of the reviewed build remain release dependencies. Keep machine output and persisted evidence stable. |
 | 1 | Python 3.15 validation | `ASSURE315-01`–`ASSURE315-03` complete | The platform review adds 3.15 to the blocking matrix; keep monitoring platform-specific reports independently of a minor release. |
 | 2 | French and English Profile inputs | `SOURCEFR-01` and `SOURCEFR-02` complete for the verified 2016 and 2021 tract formats; review additional geographies and revisions separately | Require equivalent controls, suppression and geography checks, and source-language provenance; do not guess when a source is unavailable. |
-| 2 | Prepared municipal fitting | [Common search with regional repair](../docs/small-area-reference.md#regional-municipal-fitting) is the default for complete prepared inputs in Python and the CLI. | Validate on new municipalities and compare processing orders. Keep language-source acceptance separate from the choice of solver. |
+| 2 | Prepared municipal fitting | The [western order comparison](../docs/records/western-housing-and-composition-2026-12-29.md) found that retained starts can sharply increase reuse. The [Prairie study](../docs/records/prairie-validation-2026-12-29.md) tested shelter pricing and local child preferences separately. The [owner study](../docs/records/prairie-owner-support-2026-12-29.md) traced a limitation to missing household compositions. | Check five-person owners and larger households against independent data. Investigate small rental markets and test child exchanges separately. Keep language-source acceptance separate from the choice of solver. |
 | 2 | Next control family | 2016 and 2021 CSD mother-tongue pilots complete. Both adjustments passed 51 paired Québec fits. A larger pool resolved Clarendon separately. Keep both methods experimental pending CO-2613 small-count guidance and independent composition checks. Across three fallback seeds and two CSD orders, borrowing eliminated adult repeats within households but consistently raised degree shares among large owner households. Conditioning reduced drift across three generation seeds but concentrated donor use and shifted gender mix among replacements. Weaker weights improved donor diversity, but capping raised degree drift. Separate degree protection reduced drift with some loss of donor diversity. Household holdouts showed better individual degree prediction but weak joint gender and education composition. Joint sampling improved household patterns but missed rare combinations. Pooled templates restored rare support and soft preferences reduced income drift. Matching the respondent mix narrowed degree gaps. Small-household exchanges reduced reuse while preserving regional degree shares and seven-person counts. Local drift limits held across five seeds and three exchange orders with a smaller reduction in reuse. Constrained search and regional review improved reuse in 28 of 30 runs. Joint selection removed order sensitivity for fixed options. Profiled option generation on 51 original and 43 additional CSDs. The adaptive preliminary pass saved 16.5% across two seeds with slightly more reuse. Retain full passes by default. Test the separate shared-budget experiment across seeds. Seek independent evidence on detailed attainment, seven-person owners and income before adoption. | Admit only after the full evidence gate; defer without blocking localization if evidence is insufficient. Other candidates remain research until individually reviewed. |
 | 2 | Remaining web localization (`1.4.0`) | Review `1.3.0` coverage and maintenance evidence; inventory remaining supported surfaces and define PR-sized slices | Complete the explicitly inventoried, human-reviewed web scope. Generated maps, reports, CLI, and public documentation are not included by implication. |
 | 2 | Dependency rationalization | `DEP-01` inventories and measures dependencies, including SciPy with and without support augmentation; `DEP-02` applies separately reviewed changes | Work independently when capacity permits; retain current dependencies unless evidence supports a change. Do not block a release solely for this review. |
@@ -307,6 +315,11 @@ methods. If the scorecard and study justify it, add one bounded multiple-seed
 or multiple-realization comparison with documented interpretation. Choose a
 limited geography and vintage supported by authorized data. Write PR-sized
 slices after the study and baseline are selected.
+
+One candidate is a focused comparison drawn from the
+[plausibility audits](2026-08-02-methodological-validation-and-uncertainty.md#linked-population-audit),
+such as the effect of income conditioning on earnings by work activity.
+Both audits remain unscheduled and can provide evidence before this decision.
 
 Release gate: reproducible input and seed provenance, reviewed metrics and
 baselines, documented uncertainty and limitations, and regression and packaging

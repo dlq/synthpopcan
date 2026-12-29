@@ -2,11 +2,11 @@
 
 Status: conditional research; bounded `0.9.0` tranche completed\
 Created: 2026-08-02\
-Last updated: 2026-12-27\
+Last updated: 2026-12-29\
 Target: bounded oracle, integerization, validation, and Canadian comparison for
 `0.9.0`; deeper ensembles and attack infrastructure after `1.0.0`\
-Next action: inventory coverage for the linked population audit alongside
-the regional pilot. Retain the production backend during evaluation.\
+Next action: compare individual earnings and work activity before and after
+income conditioning. Track household composition separately.\
 Roadmap: [PLANS.md](../PLANS.md) | [Plan index](README.md)
 
 ## Activation Rule
@@ -288,10 +288,70 @@ remain readable to a researcher who does not know the implementation.
 
 ### Linked population audit
 
-The Québec pilot found that matching the controls can still leave implausible
-households and large local errors. Start a coverage register with the
-[regional pilot](2026-08-01-expanded-small-area-controls.md#next-regional-pilot).
-Use it to choose the next independent tests before changing the generator.
+Keep two separate records of evidence. Individual plausibility concerns
+the fields of one person. Household plausibility concerns who lives
+together and how members relate to their dwelling. A population can match
+every fitted total while failing either check.
+
+For `1.3.0`, evaluate the relationships affected by each proposed control
+and record any limits on its use. The full audits across fields, regions
+and vintages have no release deadline. A focused result may inform the
+[tentative model evaluation](2026-08-19-post-1-0-release-train.md#160--bounded-model-evaluation-and-uncertainty).
+
+#### Individual plausibility
+
+Start with **employment income and work activity**. The [exploratory 2021
+screen](../docs/records/fresh-municipal-exchanges-2026-12-29.md#individual-plausibility)
+found high employment income among some people reporting no work
+in the reference year, including in the source microdata. Check the
+meaning of both fields, year of reference, eligible population and special
+codes before deciding whether any combination is invalid.
+
+For the same selected people, compare total and employment income before
+and after conditioning against the source distribution by age and annual
+work activity.
+Report denominators, rates, income ranges and counts entering and leaving
+each flagged group. Separate the effect of redrawing income from the
+effect of selecting households. Repeated placements across draws are
+repeated observations. Use unusual values to guide investigation and
+reserve hard exclusions for verified contradictions.
+
+Extend the register to the following relationships where fields exist.
+
+- Age and eligibility for marital status, education, labour and income.
+- Education, occupation where available, hours, weeks, full-time status
+  and earnings. Distinguish reference-week labour status from annual work.
+- Immigration status, citizenship, birthplace, generation and population group.
+- Mother tongue and home language, including multiple responses and the
+  limits of the English and French flags.
+
+#### Household plausibility
+
+Check linkage, household size, child placement, age, gender, partnership
+and language agreement across members. Compare rooms, bedrooms, suitability,
+dwelling type, tenure, shelter costs and dwelling value against the household
+roster. Continue tracking reuse, especially in large owner and renter
+households. Check whether improving household composition also shifts
+individual outcomes, such as educational attainment or earnings.
+
+The [regional pilot](2026-08-01-expanded-small-area-controls.md#next-regional-pilot)
+found that matching controls can still leave implausible households and
+large local errors. The first entries below cover the
+[2021 municipal follow-up](../docs/records/municipal-validation-2026-12-29.md)
+and its [stage and order comparisons](../docs/records/western-housing-and-composition-2026-12-29.md),
+followed by the [independent Prairie panel](../docs/records/prairie-validation-2026-12-29.md).
+The [fresh municipal comparison](../docs/records/fresh-municipal-exchanges-2026-12-29.md)
+separates duplicate removal from changes in language agreement. Carry
+that distinction into a field-by-field register for both vintages.
+
+| Relationship | What entered the western fits | Evidence still needed |
+| --- | --- | --- |
+| Members, size and tenure | Seven-person safeguards, shortlist coverage and a soft two-person renter preference | Southgate weights concentrate before swaps. Check support and effective counts before extending the prepared workflow to broad-only studies. |
+| Age, tenure and language | Broad margins, reconciled flags, joint generation and separate trials of child-only exchanges, local child preferences and [language agreement](../docs/records/prairie-reuse-and-language-2026-12-29.md) | Check [template and candidate support](../docs/records/prairie-owner-support-2026-12-29.md) before interpreting fractional errors. Compare pooled and equally weighted site errors for both unanimity and child matching. Seek independent data on five-person owners, large renters, seven-person households and languages within the neither-flag group. |
+| Bedrooms and dwelling type by size and tenure | Broad margins and limits on changes from the prepared inputs | East St. Paul had support but only 20 classified among 30 renters. Verify the peer prior outside this panel before integer trials. |
+| Shelter cost by size and tenure | Economic peers excluding evaluation sites, zero-preserving draws and cost limits relative to model estimates | Check persistent misses in small rental markets before combining interventions. Compare peer estimates, candidate draws and fractional results with the non-farm, non-reserve Profile universe. |
+
+#### Evidence for both audits
 
 - **Account for every field.** Reconcile the model schemas, generated columns,
   derived fields and final exports for both 2016 and 2021. For each household
@@ -299,13 +359,10 @@ Use it to choose the next independent tests before changing the generator.
   inapplicable states, source, usable geography and whether it was fitted,
   independently checked or still lacks evidence. Include variables untouched
   by calibration. Flag additions and omissions when schemas change.
-- **Review relationships.** Check linkage, household size, rooms, bedrooms,
-  suitability, dwelling type, age, gender, partnership, education, labour,
-  work activity, income, tenure, shelter costs, dwelling value, migration,
-  citizenship, population group and language together where relevant. Include
-  comparisons between members and across household and person records.
-  Separate impossible combinations from unusual observations and relationships
-  that require unavailable family roles.
+- **Review relationships.** Distinguish verified contradictions, unusual
+  combinations present in the source, and distortions introduced by the
+  model. Record when missing family roles, coarse categories or incompatible
+  reference periods prevent a conclusion.
 - **Look for missed problems.** Screen marginal distributions, missingness,
   tails, rare categories and changes in associations across all supported
   fields. Investigate unexpected shifts on fresh held-out households or

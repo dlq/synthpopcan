@@ -1203,7 +1203,46 @@ also compared alternatives from three separate processing orders
 and applied subsequent guarded substitutions before exporting linked
 populations. This command processes one order and ends at whole-household
 selection. Compare its reuse counts with the study's pre-substitution
-stage. Further validation on new municipalities remains planned.
+stage.
+
+The [western validation](records/municipal-validation-2026-12-29.md)
+recounted all 54 adjusted cells after selection on nine previously
+unfitted sites. All matched, yet some local shelter costs and rental
+housing characteristics differed substantially from published estimates.
+The repair safeguards compare against the initial municipal selection.
+Report discrepancies from the raw Census counts and independent
+benchmarks separately.
+
+For the [processing-order comparison](records/western-housing-and-composition-2026-12-29.md#processing-order),
+putting the largest municipalities first reduced exposure to heavy reuse
+when a late search retained its start. The command follows the supplied
+order. Keep the candidate columns aligned and reorder all municipal
+arrays together. Compare retained starts and actual reuse in the report
+even when all controls match.
+
+The [Prairie validation](records/prairie-validation-2026-12-29.md)
+tests revised shelter prices and local child preferences separately.
+Prepare new feasible starts after repricing. For a comparison of child
+preferences alone, reuse the starts and change only `child_shares`.
+Report agreement with observed households separately from agreement
+with the fractional weights used to build those preferences.
+The [owner household follow-up](records/prairie-owner-support-2026-12-29.md)
+found that some large household sizes had only one possible child count.
+Check the range of child counts in each size and tenure group before
+interpreting a converged fit. Regenerate all references and protected
+starts when changing the candidate pool.
+
+The [municipal exchange study](records/fresh-municipal-exchanges-2026-12-29.md)
+removed 41 local repeats with 43 replacements while preserving all 3,456
+adjusted counts. Language exchanges improved overall agreement but widened
+the gap for households where at least one member reported neither English
+nor French as a mother tongue. Both steps remain research procedures.
+
+Check [individual records](records/fresh-municipal-exchanges-2026-12-29.md#individual-plausibility)
+as well as households. For example, income conditioning changed which
+people reported high earnings despite no work in the reference year.
+Similar combinations occur in the source microdata. Review the reference
+periods and special codes before classifying a record as invalid.
 
 ### `geo calibrate`
 

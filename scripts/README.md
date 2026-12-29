@@ -155,11 +155,38 @@ Run the focused checks with
   dwelling fields for the six-person trial. Supply distinct, equally
   weighted training-supported CART outcomes with original sizes and no
   identifiers. Screen the resulting whole homes before matching costs.
+- For the [Prairie owner study](../docs/records/prairie-owner-support-2026-12-29.md),
+  `household_composition.recover_owner_templates` checks the exact-size
+  training layouts omitted by the initial draw. Pass their repetitions,
+  the number of retained templates, the draw size, and eligible whole
+  CART profiles for one province's five- to seven-person owner homes.
+  Keep the original size on each incoming donor. Apply the returned
+  groups by position before the joint adult and bedroom checks. Count
+  the remaining unsupported templates separately.
+- `regional_language_fit.py` supports the offline
+  [reuse and language study](../docs/records/prairie-reuse-and-language-2026-12-29.md).
+  Apply `first_or_protected` to the existing, capacity-checked copy
+  columns. Supply zero-based ranks and the verified starting counts.
+  Pass the four mother-tongue flag counts, renter indicator, child count
+  and child-to-adult match indicator to `agreement_rows`. Use training
+  counts by household size and tenure. Add the returned rows as soft
+  deviations from zero. Keep the original counts and all hard constraints.
+- `regional_repeat_exchange.replace_repeats` searches for a duplicate-free
+  proposal for one municipality in the same offline study. Supply the
+  prepared site and pool, verified local placements, actual counts in
+  all other municipalities, and the child matching indicator. Keep all
+  members linked. Before accepting any proposal check the region's
+  reservations, reuse, two-person rental shares and full score, including
+  all subsequent municipalities.
 - `regional_child_allocation.py` supports the offline
   [child allocation study](../docs/records/mother-tongue-source-review-2026-11-22.md#allocating-children-across-sizes-and-tenures).
   Use `child_allocation` to separate a change in the size and tenure mix
   from a change in the number of children in each group. Supply aligned
-  integer counts and the local fractional weights. After matching housing
+  integer counts and the local fractional weights. The
+  [western comparison](../docs/records/western-housing-and-composition-2026-12-29.md#local-preferences-for-the-number-of-children)
+  uses `fractional_child_shares(size, children, weights, template)` to
+  prepare local preferences by size. Preserve the original age controls
+  and use the training row only for sizes without weight. After matching housing
   cells, use `complementary_pairs` with signed changes to under-15 counts,
   all person controls and protected totals. Check full proposed exchanges
   against the original limits. The optional `training_screen` uses separate
@@ -206,12 +233,17 @@ Run the focused checks with
   Counts can change but occupied groups must remain represented. A group
   absent from the baseline has no mean to protect. Retain the separate
   municipal cost constraints against the fractional fit.
-- `regional_household_selection.py` supports the offline 2021 three-region
-  study. Use `renter_size_references` after fixing seven-person owner counts.
+- `regional_household_selection.py` supports the offline 2021 regional
+  studies. Use `renter_size_references` after fixing seven-person owner counts.
   For each municipality, subtract the residents in sizes 1–4 and five per
   remaining household from the person target to get the excess. Supply
   counts in geographic order. A reference can still conflict with other
-  controls. Use `unused_alternatives` to include positively weighted,
+  controls. Before the initial integer fit, pass the eligible ranked
+  candidate indices and current shortlist to `include_seven_person_support`.
+  Use the same quota as for a rare control. The five-plus row can be
+  covered without offering any seven-person owners or renters. Check
+  the original copy limits on the expanded shortlist.
+  Use `unused_alternatives` to include positively weighted,
   unused households matching the active control cells of repeated candidates.
   Check any proposed exchanges against the original linked households,
   tenure costs, composition, local shifts and regional copy limits.
@@ -270,7 +302,23 @@ Run the focused checks with
   IDs. Recheck bedroom flags, recalibrate both methods, recompute references
   for the revised pool and validate the final linked records. These rates
   describe the training region and are separate from municipal controls.
+  For another province, pass the same `region=LanguageRegion(59, "10")`
+  to both functions, substituting the observed province and most frequent
+  training response for the B.C. example. Use regional stratum 999.
+  The opt-in `complete_modal_children=True` step moves only compatible
+  under-15s between untouched mixed households. Verify child agreement
+  and the distribution by size and tenure separately.
+- `regional_shelter_peers.py` tests a
+  [housing adjustment](../docs/records/western-housing-and-composition-2026-12-29.md#monthly-shelter-cost)
+  for peer-based shelter estimates. Supply `csd`, `hh` and the nine
+  `SHARES` columns on both tables. Only peers may have `owners` and
+  `renters` cost columns. Exclude the evaluation cohort before calling
+  `shelter_benchmarks`. Set `hold_out_divisions=True` when checking that
+  entire census divisions were withheld. Regenerate the economic bundles
+  and initial starts before using revised estimates.
 - `quebec_regional_generation.py` supports the offline 2021 Québec pilot.
+  Preserve zero shelter costs separately in owner and renter donor cells,
+  including the broadest fallback. Use at least ten donors for the pilot.
   Use `condition_quebec_generation` on linked candidates with region 462,
   999 or None for pooled donors. For 999, optionally pass the result of
   `peer_means` as `peers` to guide selection within matched donor groups.

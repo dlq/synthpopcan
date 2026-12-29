@@ -11,6 +11,7 @@ pilot = run_path(
     str(Path(__file__).parents[1] / "scripts" / "quebec_household_language.py")
 )
 rate = pilot["LanguageRate"]
+region = pilot["LanguageRegion"]
 assign = pilot["assign_joint_language"]
 estimate = pilot["language_rates"]
 HID = "synthetic_household_id"
@@ -155,6 +156,112 @@ def test_ambiguous_adult_slots_stay_fixed():
     b, audit = assign(h, a, [rate(2, True, "10", 10, 8)], rng=np.random.default_rng(3))
     pd.testing.assert_frame_equal(b, a)
     assert audit.completed.item() == 0
+
+
+def modal_candidates(groups):
+    homes, people = candidates(groups)
+    # Children have the same non-applicable income codes, irrespective of home.
+    people.loc[people.AGEGRP.lt(3), ["EMPIN", "TOTINC"]] = 99999999
+    return homes, people
+
+
+def complete_children(homes, people, rates):
+    return assign(
+        homes, people, rates, rng=np.random.default_rng(3), complete_modal_children=True
+    )
+
+
+def test_modal_completion_is_optional_and_counts_homes_retaining_the_response():
+    h, a = modal_candidates([["01", "01", "10"], ["10", "01", "01"]])
+    rates = [rate(3, True, "01", 10, 8)]
+    unchanged, log = assign(h, a, rates, rng=np.random.default_rng(3))
+    pd.testing.assert_frame_equal(unchanged, a)
+    assert log.empty
+    b, log = complete_children(h, a, rates)
+    assert log.completed.item() == 1
+    assert log.with_response_at_step.item() == log.with_response.item() == 2
+    assert log.all_members_at_step.item() == log.all_members.item() == 1
+    assert b.loc[b[HID].ne(a[HID]), "AGEGRP"].tolist() == [2, 2]
+    pd.testing.assert_frame_equal(a.drop(columns=HID), b.drop(columns=HID))
+    for _, members in b.groupby(HID):
+        adult = members.AGEGRP.ge(3)
+        assert set(members.mt_flags[~adult]) <= set(members.mt_flags[adult])
+
+
+@pytest.mark.parametrize("field", ["EMPIN", "TOTINC", "adult_response"])
+def test_modal_completion_preserves_child_income_and_requires_a_matching_adult(field):
+    h, a = modal_candidates([["01", "01", "10"], ["10", "01", "01"]])
+    if field == "adult_response":
+        a.loc[3, ["MTNEN", "mt_flags"]] = [0, "00"]
+    else:
+        a.loc[5, field] = 100
+    b, log = complete_children(h, a, [rate(3, True, "01", 10, 8)])
+    pd.testing.assert_frame_equal(b, a)
+    assert log.completed.item() == 0
+
+
+def test_modal_completion_requires_distinct_donors_and_reserves_rosters():
+    target = ["01", "01", "10", "10"]
+    donor = ["10", "10", "01", "01"]
+    rates = [rate(4, True, "01", 10, 8)]
+    h, a = modal_candidates([target, donor])
+    b, log = complete_children(h, a, rates)
+    pd.testing.assert_frame_equal(b, a)
+    assert log.completed.item() == 0
+
+    h, a = modal_candidates([target, donor, donor, ["01"] * 4])
+    h["ROOM"] = [4, 5, 6, 4]
+    b, log = complete_children(h, a, rates)
+    pd.testing.assert_frame_equal(b, a)
+    assert log.duplicate_attempts.item() == 1
+
+    h.loc[3, "ROOM"] = 7
+    b, log = complete_children(h, a, rates)
+    assert log.completed.item() == 1
+    assert b[HID].ne(a[HID]).sum() == 4
+    assert b.groupby(HID).size().eq(4).all()
+
+
+def test_modal_completion_runs_after_sparse_rates_and_leaves_their_moves_intact():
+    h, a = modal_candidates(
+        [["01", "01", "10"], ["10", "01", "01"], ["01", "10", "01"]]
+    )
+    h["ROOM"] = [3, 4, 5]
+    rates = [rate(3, True, "01", 10, 9), rate(3, True, "10", 20, 9)]
+    sparse, _ = assign(h, a, rates, rng=np.random.default_rng(3))
+    b, log = complete_children(h, a, rates)
+    assert log.response.tolist() == ["10", "01"]
+    assert log.completed.tolist() == [1, 0]
+    pd.testing.assert_frame_equal(b, sparse)
+
+
+def test_regional_mode_applies_to_matching_training_and_candidates():
+    bc = region(59, "10")
+    h, a = modal_candidates([["10", "10", "01"], ["01", "10", "10"]])
+    h["PR"] = a["PR"] = 59
+    training = a.assign(HH_ID=a[HID], CMA=999, DTYPE=1, n=3)
+    training.loc[2, ["MTNEN", "MTNFR"]] = [1, 0]
+    rates = estimate(training, region=bc, minimum=2)
+    assert rates == [rate(3, True, "10", 2, 1)]
+    assert not estimate(training, minimum=2)
+    rng = np.random.default_rng(4)
+    with pytest.raises(ValueError, match="province"):
+        assign(h, a, rates, rng=rng)
+    unchanged, log = assign(h, a, rates, region=bc, rng=rng)
+    pd.testing.assert_frame_equal(unchanged, a)
+    assert log.empty
+    b, log = assign(h, a, rates, region=bc, rng=rng, complete_modal_children=True)
+    assert log.completed.item() == 1
+    assert b.loc[b[HID].eq(0), "mt_flags"].eq("10").all()
+
+
+@pytest.mark.parametrize("invalid", [region(9, "01"), region(24, "1"), (59, "10")])
+def test_malformed_region_is_rejected_before_estimation_or_assignment(invalid):
+    h, a = candidates([["01", "10"]])
+    with pytest.raises(ValueError, match="province code and modal response"):
+        estimate(a, region=invalid)
+    with pytest.raises(ValueError, match="province code and modal response"):
+        assign(h, a, [], region=invalid, rng=np.random.default_rng(2))
 
 
 def test_bad_inputs_rejected():

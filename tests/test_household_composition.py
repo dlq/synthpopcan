@@ -469,6 +469,97 @@ def _owner_group(size=5):
     ]
 
 
+def _recover(templates, bank, **overrides):
+    options = dict(size=7, count=1, supported_count=0, profile_fields=_OWNER_FIELDS)
+    options.update(overrides)
+    return pilot.recover_owner_templates(
+        templates, bank, rng=np.random.default_rng(46), **options
+    )
+
+
+@pytest.mark.parametrize("province", ["24", "47", "48"])
+def test_owner_recovery_preserves_slots_and_uses_nearest_distinct_adults(province):
+    adult, _, child = [dict(row, PR=province) for row in _owner_group(7)[:3]]
+    nearby = dict(adult, household_size="6", GENDER="2", TOTINC="50000")
+    other = dict(adult, household_size="5", TOTINC="90000")
+    bank = [(adult, 1), (child, 1), (nearby, 1), (other, 1000)]
+    template = [(3, "3")] * 2 + [(0, "child")] * 5
+    groups, excluded = _recover([template], bank)
+    assert excluded == 0
+    group = groups[0]
+    assert sorted(map(pilot.member_slot, group)) == sorted(template)
+    assert all(
+        (r["PR"], r["TENUR"], r["household_size"]) == (province, "1", "7")
+        and "HH_ID" not in r
+        for r in group
+    )
+    assert sorted((r["GENDER"], r["TOTINC"]) for r in group if r["AGEGRP"] == "9") == [
+        ("1", "40000"),
+        ("2", "50000"),
+    ]
+    assert len({id(r) for r in group}) == 7
+    assert nearby["household_size"] == "6"
+
+
+def test_owner_recovery_requires_real_slot_capacity_and_exact_size_children():
+    adult, _, child = _owner_group(7)[:3]
+    template = [(3, "3")] * 2 + [(0, "child")] * 5
+    bank = [
+        (adult, 1),
+        (dict(adult, household_size="5"), 1),
+        (dict(adult, GENDER="2"), 0),
+        (dict(adult, HDGREE="88"), 1),
+        (dict(adult, MARSTH="2"), 1),
+        (child, 1),
+    ]
+    assert _recover([template], bank) == ({}, 1)
+    bank[-1] = dict(child, household_size="6"), 1
+    bank.append((dict(adult, GENDER="2"), 1))
+    assert _recover([template], bank) == ({}, 1)
+
+
+def test_owner_recovery_counts_training_repeats_and_uses_conditional_cart_weights():
+    older_adult, adult, child = _owner_group(7)[:3]
+    bank = [
+        (dict(older_adult, household_size="5"), 1),
+        (dict(older_adult, household_size="5", GENDER="2"), 3),
+        (adult, 1),
+        (child, 1),
+    ]
+    two = [(3, "3"), (2, "3")] + [(0, "child")] * 5
+    three = [(3, "3"), (3, "3"), (2, "3")] + [(0, "child")] * 4
+    missing = [(3, "2")] + [(0, "child")] * 6
+    draws, excluded = _recover(
+        [two, two, three, missing], bank, count=4000, supported_count=3
+    )
+    assert excluded == 1
+    assert len(draws) / 4000 == pytest.approx(0.5, abs=0.04)
+    older = [[r for r in g if r["AGEGRP"] == "9"] for g in draws.values()]
+    one = [rows[0] for rows in older if len(rows) == 1]
+    assert len(one) / len(draws) == pytest.approx(2 / 3, abs=0.04)
+    assert sum(r["GENDER"] == "2" for r in one) / len(one) == pytest.approx(
+        0.75, abs=0.04
+    )
+
+
+@pytest.mark.parametrize(
+    "change", [dict(PR="48"), dict(TENUR="2"), dict(household_size="4")]
+)
+def test_owner_recovery_rejects_mixed_banks(change):
+    adult = _owner_group()[0]
+    with pytest.raises(ValueError, match="one province"):
+        _recover([], [(adult, 1), (dict(adult, **change), 1)])
+
+
+def test_owner_recovery_checks_inputs():
+    with pytest.raises(ValueError, match="nonnegative"):
+        _recover([], [], supported_count=-1)
+    with pytest.raises(ValueError, match="person fields"):
+        _recover([], [], profile_fields=(*_OWNER_FIELDS, "CF_ID"))
+    with pytest.raises(ValueError, match="member aged 15"):
+        _recover([[(0, "child")] * 7], [])
+
+
 def test_owner_patterns_draw_whole_profiles_and_prefer_degree_match():
     source = _owner_group()
     source[0].update(GENDER="2", HDGREE="7")

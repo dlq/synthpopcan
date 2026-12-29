@@ -162,6 +162,126 @@ def draw_joint_groups(
     return groups, excluded
 
 
+def _check_owner_fields(fields: Sequence[str]) -> None:
+    required = {"AGEGRP", "MARSTH", "GENDER", "HDGREE"}
+    if (
+        len(set(fields)) != len(fields)
+        or not required.issubset(fields)
+        or set(fields)
+        & {
+            "HH_ID",
+            "PP_ID",
+            "CF_ID",
+            "EF_ID",
+            "PR",
+            "TENUR",
+            "household_size",
+            "synthetic_person_id",
+            "synthetic_household_id",
+        }
+    ):
+        raise ValueError("Supply raw person fields including gender and education.")
+
+
+def _known_owner_traits(row: dict[str, str]) -> bool:
+    return row["GENDER"] in {"1", "2"} and row["HDGREE"] in set("12345678")
+
+
+_OwnerPool = dict[_Slot, list[tuple[int, _Profile, _Outcome]]]
+
+
+def _owner_pool(
+    outcomes: Iterable[_Outcome], size: int, fields: Sequence[str]
+) -> _OwnerPool:
+    """Rank eligible owners by distance from the requested household size."""
+    pools: _OwnerPool = {}
+    provinces: set[str] = set()
+    for slot, (row, weight) in _supported_outcomes(outcomes):
+        provinces.add(row["PR"])
+        if (
+            len(provinces) != 1
+            or row["TENUR"] != "1"
+            or row["household_size"] not in {"5", "6", "7"}
+        ):
+            raise ValueError("Use one province and only size 5–7 owner profiles.")
+        distance = abs(int(row["household_size"]) - size)
+        if (not slot[0] and distance) or (slot[0] and not _known_owner_traits(row)):
+            continue
+        key = _profile(row, fields)
+        donor = dict(zip(fields, key, strict=True))
+        donor.update(PR=row["PR"], TENUR="1", household_size=str(size))
+        pools.setdefault(slot, []).append((distance, key, (donor, weight)))
+    return pools
+
+
+def _draw_owner_template(
+    template: Sequence[_Slot], pools: _OwnerPool, rng: np.random.Generator
+) -> list[dict[str, str]]:
+    """Use exact-size children and the closest available distinct adults."""
+    used: set[_Profile] = set()
+    group = []
+    for slot in template:
+        available = [entry for entry in pools[slot] if entry[1] not in used]
+        nearest = min(d for d, _, _ in available)
+        choices = [entry for entry in available if entry[0] == nearest]
+        weights = np.array([w for _, _, (_, w) in choices], float)
+        _, key, (donor, _) = choices[
+            int(rng.choice(len(choices), p=weights / weights.sum()))
+        ]
+        if slot[0]:
+            used.add(key)
+        group.append(donor.copy())
+    rng.shuffle(group)
+    return group
+
+
+def recover_owner_templates(
+    missing: Iterable[Sequence[_Slot]],
+    outcomes: Iterable[_Outcome],
+    *,
+    size: int,
+    count: int,
+    supported_count: int,
+    profile_fields: Sequence[str],
+    rng: np.random.Generator,
+) -> tuple[dict[int, list[dict[str, str]]], int]:
+    """Restore exact-size templates that the full owner bank can supply.
+
+    Pass templates excluded by the exact-size draw and the count it kept,
+    including repeats in both. Use only eligible CART outcomes from one
+    province. As in OwnerComposition, adult slots can use sizes 5–7.
+    Select replacement positions in proportion to recovered template mass.
+    Return those groups and the number of templates still unsupported.
+    """
+    if size not in (5, 6, 7) or count < 0 or supported_count < 0:
+        raise ValueError("Supply size 5–7 and nonnegative draw and template counts.")
+    _check_owner_fields(profile_fields)
+    pools = _owner_pool(outcomes, size, profile_fields)
+    capacity = {slot: len({key for _, key, _ in pool}) for slot, pool in pools.items()}
+    recovered: list[Sequence[_Slot]] = []
+    excluded = 0
+    for template in missing:
+        if len(template) != size or not any(band for band, _ in template):
+            raise ValueError("Check template size and presence of a member aged 15+.")
+        if all(
+            capacity.get(slot, 0) >= (n if slot[0] else 1)
+            for slot, n in Counter(template).items()
+        ):
+            recovered.append(template)
+        else:
+            excluded += 1
+    if not recovered:
+        return {}, excluded
+    share = len(recovered) / (supported_count + len(recovered))
+    positions = np.flatnonzero(rng.random(count) < share)
+    indices = rng.integers(len(recovered), size=len(positions))
+    groups = {
+        int(i): _draw_owner_template(recovered[j], pools, rng)
+        for i, j in zip(positions, indices, strict=True)
+    }
+    return groups, excluded
+
+
 def composition_templates(
     rows: Iterable[dict[str, str]],
 ) -> tuple[dict[tuple[str, str], list[tuple[tuple[int, str], ...]]], int]:
@@ -529,24 +649,7 @@ class OwnerComposition:
             raise ValueError("Include TOTINC to condition repeated profiles.")
         self.education = education
         self.fields = tuple(profile_fields)
-        required = {"AGEGRP", "MARSTH", "GENDER", "HDGREE"}
-        if (
-            len(set(self.fields)) != len(self.fields)
-            or not required.issubset(self.fields)
-            or set(self.fields)
-            & {
-                "HH_ID",
-                "PP_ID",
-                "CF_ID",
-                "EF_ID",
-                "PR",
-                "TENUR",
-                "household_size",
-                "synthetic_person_id",
-                "synthetic_household_id",
-            }
-        ):
-            raise ValueError("Supply raw person fields including gender and education.")
+        _check_owner_fields(self.fields)
         self.patterns = _owner_patterns(records, education=education)
         self.pools: dict[_Slot, list[tuple[int, dict[str, str], float, _Profile]]] = {}
         for row, w in outcomes:
@@ -562,7 +665,7 @@ class OwnerComposition:
                 or row["household_size"] not in {"5", "6", "7"}
             ):
                 continue
-            if row["GENDER"] in {"1", "2"} and row["HDGREE"] in set("12345678"):
+            if _known_owner_traits(row):
                 self.pools.setdefault(slot, []).append(
                     (int(row["household_size"]), row, w, self._key(row))
                 )

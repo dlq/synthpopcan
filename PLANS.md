@@ -1,7 +1,7 @@
 # SynthPopCan Roadmap
 
 Status: `1.x` maintenance roadmap\
-Last updated: 2026-12-28\
+Last updated: 2026-12-29\
 Current software version: `1.2.1`
 
 ## How To Use This Roadmap
@@ -86,6 +86,7 @@ universe, privacy, or validation gate fails.
 | --- | --- | --- |
 | Richer hierarchical models | A concrete research use justifies one coherent additive field family and a separately versioned profile. | [Expanded hierarchical tree models](plans/2026-08-01-expanded-hierarchical-tree-models.md) |
 | CART methodology review | A study requires held-out selection evidence or a bounded multiple-realization analysis before changing the retained tree method. | [CART methodology review](plans/2026-08-20-cart-methodology-review.md) |
+| Individual and household plausibility | A reproducible discrepancy or a proposed control calls for a focused check. The broader audits can span releases. | [Linked population audit](plans/2026-08-02-methodological-validation-and-uncertainty.md#linked-population-audit) |
 | Post-`1.1.0` small-area controls | A conditional person, economic, language, or approximate family passes the release train's explicit universe, suppression, compatibility, and bounded validation gate. | [Expanded small-area controls](plans/2026-08-01-expanded-small-area-controls.md) |
 | Cluster execution | A regional validation study has access to Rorqual or a similar cluster. Respect Slurm allocations first, then compare job arrays with optional MPI execution across nodes. | [Slurm and MPI pilot](plans/2026-08-01-expanded-small-area-controls.md#slurm-and-mpi-pilot) |
 | Uncertainty and disclosure evidence | A study requires quantified candidate-pool, control, seed, model, or privacy uncertainty beyond the released bounded evidence. | [Methodological validation and uncertainty](plans/2026-08-02-methodological-validation-and-uncertainty.md) |

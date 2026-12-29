@@ -167,6 +167,12 @@ beginner generation workflows.
    records/web-dynamic-message-review-2026-11-22
    records/bilingual-profile-source-review-2026-11-21
    records/mother-tongue-source-review-2026-11-22
+   records/municipal-validation-2026-12-29
+   records/western-housing-and-composition-2026-12-29
+   records/prairie-validation-2026-12-29
+   records/prairie-owner-support-2026-12-29
+   records/prairie-reuse-and-language-2026-12-29
+   records/fresh-municipal-exchanges-2026-12-29
    records/archive-transition-review-2026-11-14
    records/typing-ratchet-2026-11-14
    web-localization-contract

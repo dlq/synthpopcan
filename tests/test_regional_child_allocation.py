@@ -13,6 +13,30 @@ study = run_path(
 allocation = study["child_allocation"]
 pairs = study["complementary_pairs"]
 screen = study["training_screen"]
+shares = study["fractional_child_shares"]
+
+
+def test_local_child_preferences_recover_the_weighted_total_and_keep_empty_sizes():
+    size = np.array([1, 5, 5, 5, 7, 3])
+    kids = np.array([0, 0, 1, 1, 6, 2])
+    weights = np.array([2, 0.5, 1, 0.5, 1, 0])
+    training = np.eye(7, dtype=int)
+    actual = shares(size, kids, weights, training)
+    expected = np.eye(7)
+    expected[4] = [0.25, 0.75, 0, 0, 0, 0, 0]
+    np.testing.assert_array_equal(actual, expected)
+    np.testing.assert_array_equal(training, np.eye(7))
+    mass = np.bincount(size - 1, weights=weights, minlength=7)
+    assert mass @ actual @ np.arange(7) == weights @ kids
+
+
+@pytest.mark.parametrize(
+    ("size", "kids", "weight"),
+    [(8, 1, 1), (5, 5, 1), (5, -1, 1), (5, 1, -1), (5, 1, np.nan), (5, 1, 0)],
+)
+def test_local_child_preferences_reject_invalid_inputs(size, kids, weight):
+    with pytest.raises(ValueError, match="fractional weights"):
+        shares(np.array([size]), np.array([kids]), np.array([weight]), np.eye(7))
 
 
 def test_adjust_to_selected_homes_without_borrowing_between_tenures():

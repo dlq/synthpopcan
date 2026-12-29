@@ -98,11 +98,12 @@ def _condition_housing(
     rng: np.random.Generator,
     minimum: int,
 ) -> int:
-    """Draw linked dwelling costs, keeping unmatched household values in place."""
+    """Keep zero-cost homes separate even when dropping bedrooms or dwelling type."""
     dwellings = raw.drop_duplicates("HH_ID").copy()
     for table in (dwellings, h):
         table["_beds"] = table["BEDRM"].clip(upper=4)
-    base = ["TENUR", "PRESMORTG", "CONDO", "SUBSIDY"]
+        table["_zero_cost"] = table["SHELCO"].eq(0)
+    base = ["TENUR", "PRESMORTG", "CONDO", "SUBSIDY", "_zero_cost"]
     fields = ["SHELCO", "VALUE", "FCOND"]
 
     def available(frame: pd.DataFrame):

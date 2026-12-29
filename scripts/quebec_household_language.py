@@ -1,4 +1,4 @@
-"""Whole-person language association for the offline 2021 Québec pilot."""
+"""Whole-person language association for the offline 2021 regional pilots."""
 
 from collections import defaultdict
 from typing import NamedTuple
@@ -7,6 +7,29 @@ import numpy as np
 import pandas as pd
 
 _HID = "synthetic_household_id"
+_RESPONSES = ("10", "01", "00", "11")
+
+
+class LanguageRegion(NamedTuple):
+    """Pair the province with its modal flag response in the training partition."""
+
+    province: int
+    modal_response: str
+
+
+_QUEBEC = LanguageRegion(24, "01")
+
+
+def _check_region(region: LanguageRegion) -> None:
+    if (
+        not isinstance(region, LanguageRegion)
+        or not isinstance(region.province, int)
+        or not 10 <= region.province <= 99
+        or region.modal_response not in _RESPONSES
+    ):
+        raise ValueError(
+            "Supply a two-digit province code and modal response 10, 01, 00 or 11."
+        )
 
 
 class LanguageRate(NamedTuple):
@@ -17,19 +40,22 @@ class LanguageRate(NamedTuple):
     unanimous: int
 
 
-def language_rates(training: pd.DataFrame, *, minimum: int = 10) -> list[LanguageRate]:
+def language_rates(
+    training: pd.DataFrame, *, minimum: int = 10, region: LanguageRegion = _QUEBEC
+) -> list[LanguageRate]:
     """Estimate agreement given at least one response, excluding incomplete homes.
 
     Use only the training partition from split_households. The two flags
     indicate English and French. Equal flags need not mean equal languages.
     """
+    _check_region(region)
     if minimum < 1 or training.empty or training.HH_ID.isna().any():
         raise ValueError("Supply training households and a positive support threshold.")
     group = training.groupby("HH_ID")
     if not group.PR.transform("size").eq(training.n).all():
         raise ValueError("Supply complete training households.")
     good = (
-        training.PR.eq(24)
+        training.PR.eq(region.province)
         & training.CMA.eq(999)
         & training.AGEGRP.between(1, 13)
         & training.MTNEN.isin([0, 1])
@@ -80,7 +106,7 @@ def _slots(p: pd.DataFrame, detached: np.ndarray) -> np.ndarray:
 
 
 def _membership(
-    households: pd.DataFrame, persons: pd.DataFrame
+    households: pd.DataFrame, persons: pd.DataFrame, region: LanguageRegion
 ) -> tuple[pd.Index, np.ndarray]:
     homes = pd.Index(households.synthetic_household_id)
     if (
@@ -98,15 +124,15 @@ def _membership(
         or not np.array_equal(np.bincount(ix, minlength=len(homes)), sizes)
         or not np.array_equal(sizes[ix], persons.household_size)
         or not np.array_equal(households.TENUR.to_numpy()[ix], persons.TENUR)
-        or not persons.PR.eq(24).all()
-        or not households.PR.eq(24).all()
+        or not persons.PR.eq(region.province).all()
+        or not households.PR.eq(region.province).all()
         or not persons.AGEGRP.between(1, 13).all()
         or not households.DTYPE.isin([1, 2, 3]).all()
         or not households.TENUR.isin([1, 2]).all()
         or not households.household_size.between(1, 7).all()
     ):
         raise ValueError(
-            "Check linked Québec households, ages, dwelling types, sizes and tenure."
+            "Check linked households, province, ages, dwelling types, sizes and tenure."
         )
     if (
         not persons.MTNEN.isin([0, 1]).all()
@@ -121,28 +147,6 @@ def _membership(
             "Supply the original binary mother-tongue flags and two-character codes."
         )
     return homes, ix
-
-
-def _propose_swaps(home, missing, donors, slots, ix, locked):
-    """Reserve one distinct donor household per missing slot, excluding self.
-
-    Each donor has just one member with the requested response, so two
-    different donor rows necessarily belong to different households.
-    """
-    swaps = []
-    own = []
-    for i in missing:
-        pool = donors[slots[i]]
-        while pool and (locked[ix[pool[-1]]] or ix[pool[-1]] == home):
-            j = pool.pop()
-            if ix[j] == home:
-                own.append(j)
-        if not pool:
-            break
-        swaps.append((i, pool.pop()))
-    for j in own:
-        donors[slots[j]].append(j)
-    return swaps
 
 
 class _LanguageExchanges:
@@ -179,6 +183,47 @@ class _LanguageExchanges:
         )
         self.links = ix.copy()
         self.locked = np.zeros(len(homes), bool)
+        self.adult_codes = None
+
+    def restrict_to_children(self, persons, slots):
+        """Keep adults fixed and require a matching adult in each receiving home."""
+        adult = persons.AGEGRP.ge(3).to_numpy()
+        self.blocked |= adult
+        self.codes = (2 * persons.MTNEN + persons.MTNFR).to_numpy(dtype=int)
+        self.adult_codes = np.zeros((len(self.members), 4), dtype=bool)
+        # Only untouched homes remain available, so the original links apply.
+        self.adult_codes[self.ix[adult], self.codes[adult]] = True
+        self.locked |= ~self.adult_codes.any(axis=1)
+        return pd.MultiIndex.from_arrays(
+            [slots, persons.TOTINC, persons.EMPIN]
+        ).factorize()[0]
+
+    def _propose_swaps(self, home, missing, donors, slots):
+        """Reserve a distinct donor home per slot, returning skipped rows."""
+        swaps = []
+        used = {home}
+        skipped = []
+        for i in missing:
+            pool = donors[slots[i]]
+            while pool:
+                j = pool.pop()
+                donor = self.ix[j]
+                if self.locked[donor]:
+                    continue
+                if donor in used or (
+                    self.adult_codes is not None
+                    and not self.adult_codes[donor, self.codes[i]]
+                ):
+                    skipped.append(j)
+                    continue
+                swaps.append((i, j))
+                used.add(donor)
+                break
+            else:
+                break
+        for j in skipped:
+            donors[slots[j]].append(j)
+        return swaps
 
     def _profile_key(self, home, replacements):
         return (
@@ -186,15 +231,15 @@ class _LanguageExchanges:
             *sorted(self.profiles[replacements.get(i, i)] for i in self.members[home]),
         )
 
-    def try_home(self, home, has, donors, slots) -> tuple[int, bool]:
-        """Return the committed swap count and whether a duplicate blocked a set."""
+    def try_home(self, home, has, donors, slots) -> tuple[list[int], bool]:
+        """Return committed donor homes and whether a duplicate blocked a set."""
         if self.locked[home]:
-            return 0, False
+            return [], False
         missing = [i for i in self.members[home] if not has[i]]
         if any(self.blocked[i] for i in missing):
-            return 0, False
+            return [], False
         ix = self.ix
-        swaps = _propose_swaps(home, missing, donors, slots, ix, self.locked)
+        swaps = self._propose_swaps(home, missing, donors, slots)
         complete = len(swaps) == len(missing)
         if complete:
             keys = {self._profile_key(home, dict(swaps))}
@@ -205,11 +250,31 @@ class _LanguageExchanges:
                     self.links[i], self.links[j] = ix[j], home
                     self.locked[ix[j]] = True
                 self.locked[home] = True
-                return len(swaps), False
+                return [ix[j] for _, j in swaps], False
         for i, j in reversed(swaps):
             donors[slots[i]].append(j)
         # Only a complete proposal could have failed on duplicate profiles.
-        return 0, complete
+        return [], complete
+
+
+def _language_passes(rates, modal_response, complete_modal_children):
+    """Give sparse responses first access. The regional mode goes last."""
+    modal = []
+    for rate in sorted(rates, key=lambda r: r.eligible):
+        if (
+            not 0 <= rate.unanimous <= rate.eligible
+            or rate.eligible < 1
+            or not 2 <= rate.size <= 7
+            or rate.response not in _RESPONSES
+        ):
+            raise ValueError("Invalid training agreement counts or response group.")
+        if rate.response == modal_response:
+            modal.append(rate)
+        else:
+            yield rate, False
+    if complete_modal_children:
+        for rate in modal:
+            yield rate, True
 
 
 def assign_joint_language(
@@ -218,14 +283,20 @@ def assign_joint_language(
     rates: list[LanguageRate],
     *,
     rng: np.random.Generator,
+    region: LanguageRegion = _QUEBEC,
+    complete_modal_children: bool = False,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Exchange entire member records to reproduce within-home agreement.
 
     IDs and row order stay with people. Only the link to a household changes.
     Keep mixed households when no complete set of disjoint swaps exists.
+    Optionally complete the modal response in untouched mixed households.
+    Only children under 15 can move in this last pass. Each incoming child
+    must share a response with someone aged 15+ in the receiving home.
     Return the revised person pool and a per-stratum support audit.
     """
-    homes, ix = _membership(households, persons)
+    _check_region(region)
+    homes, ix = _membership(households, persons, region)
     sizes = households.household_size.to_numpy()
     detached = households.DTYPE.eq(1).to_numpy()
     slots = _slots(persons, detached[ix])
@@ -233,19 +304,11 @@ def assign_joint_language(
     exchanges = _LanguageExchanges(households, persons, homes, ix)
     links = exchanges.links
     audit = []
-    # Give sparse observed patterns first access to compatible donors.
-    # French without English is the modal response. Its agreement changes
-    # through these exchanges, without displacing the other three groups.
-    for rate in sorted(rates, key=lambda r: r.eligible):
-        if (
-            not 0 <= rate.unanimous <= rate.eligible
-            or rate.eligible < 1
-            or not 2 <= rate.size <= 7
-            or rate.response not in {"10", "01", "00", "11"}
-        ):
-            raise ValueError("Invalid training agreement counts or response group.")
-        if rate.response == "01":
-            continue
+    for rate, child_only in _language_passes(
+        rates, region.modal_response, complete_modal_children
+    ):
+        if child_only and exchanges.adult_codes is None:
+            slots = exchanges.restrict_to_children(persons, slots)
         cell = (sizes == rate.size) & (detached == rate.detached)
         has = codes == rate.response
         counts = np.bincount(links[has], minlength=len(homes))
@@ -253,9 +316,10 @@ def assign_joint_language(
         same = int((cell & (counts == rate.size)).sum())
         available = cell & (counts > 0) & (counts < rate.size) & ~exchanges.locked
         donors = defaultdict(list)
-        choices = np.flatnonzero(
-            available[ix] & has & ~exchanges.blocked & (counts[ix] == 1)
-        )
+        eligible = available[ix] & has & ~exchanges.blocked
+        if not child_only:
+            eligible &= counts[ix] == 1
+        choices = np.flatnonzero(eligible)
         for j in rng.permutation(choices):
             donors[slots[j]].append(j)
         completed = 0
@@ -263,12 +327,13 @@ def assign_joint_language(
         for home in rng.permutation(np.flatnonzero(available)):
             if same * rate.eligible >= total * rate.unanimous:
                 break
-            count, duplicate = exchanges.try_home(home, has, donors, slots)
+            used, duplicate = exchanges.try_home(home, has, donors, slots)
             duplicates += int(duplicate)
-            if count:
+            if used:
                 same += 1
                 completed += 1
-                total -= count
+                # A modal donor can retain the response after a child moves.
+                total -= sum(1 for donor in used if counts[donor] == 1)
         audit.append(
             dict(
                 rate._asdict(),

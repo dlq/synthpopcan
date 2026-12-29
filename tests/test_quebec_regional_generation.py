@@ -164,6 +164,37 @@ def test_peer_benchmarks_exclude_target_and_pool_sparse_divisions():
         means(peers, "2411002", 750, local=True)
 
 
+@pytest.mark.parametrize("tenure", [1, 2], ids=["owner", "renter"])
+@pytest.mark.parametrize("broaden", [{}, {"BEDRM": 1}, {"DTYPE": 3}])
+def test_housing_draw_keeps_zero_cost_separate_at_every_level(sample, tenure, broaden):
+    h, p, raw = sample
+    h = pd.concat([h, h], ignore_index=True).assign(
+        synthetic_household_id=[1, 2], TENUR=tenure, SHELCO=[0, 500]
+    )
+    p = pd.concat([p, p], ignore_index=True).assign(
+        synthetic_household_id=[1, 2], synthetic_person_id=[3, 4], TENUR=tenure
+    )
+    raw = pd.concat([raw.iloc[:1]] * 20, ignore_index=True).assign(
+        HH_ID=range(20),
+        CMA=999,
+        TENUR=tenure,
+        SHELCO=[0] * 10 + [800] * 10,
+        FCOND=[20] * 10 + [30] * 10,
+        **broaden,
+    )
+    fields = ["SHELCO", "VALUE", "FCOND"]
+    for donors, fallback in [(raw, 0), (raw.iloc[1:-1], 2)]:
+        homes, _, report = generate(
+            h, p, donors, region=999, rng=np.random.default_rng(17)
+        )
+        assert report["housing_fallback"] == fallback
+        assert homes.columns.equals(h.columns)
+        if fallback:
+            pd.testing.assert_frame_equal(homes[fields], h[fields])
+        else:
+            assert homes[fields].values.tolist() == [[0, 100000, 20], [800, 100000, 30]]
+
+
 def test_peer_weighting_shifts_whole_bundles_within_region(sample):
     h, p, raw = sample
     h = pd.concat([h] * 100, ignore_index=True)

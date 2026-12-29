@@ -12,6 +12,48 @@ pilot = run_path(
 )
 references = pilot["renter_size_references"]
 alternatives = pilot["unused_alternatives"]
+cover_sevens = pilot["include_seven_person_support"]
+
+
+def test_ranked_shortlist_restores_only_underrepresented_seven_person_groups():
+    # Both highest-ranked households satisfy five-plus. Neither covers a seven.
+    ranked = np.array([0, 1, 4, 3, 2, 6, 5])
+    sizes = np.array([5, 6, 7, 7, 7, 7, 7, 7])
+    tenure = np.array([1, 2, 1, 1, 1, 2, 2, 2])
+    selected = np.array([0, 1, 5])
+    actual = cover_sevens(ranked, selected, sizes, tenure, owners=1, renters=1, quota=2)
+    # Keep existing IDs, respect score order and never reintroduce excluded ID 7.
+    assert actual.tolist() == [0, 1, 3, 4, 5]
+    assert selected.tolist() == [0, 1, 5]
+    assert (
+        cover_sevens(
+            ranked, actual, sizes, tenure, owners=1, renters=1, quota=3
+        ).tolist()
+        == actual.tolist()
+    )
+
+
+def test_seven_person_support_does_not_require_one_distinct_candidate_per_copy():
+    args = (np.array([0, 1]), np.array([0]), np.array([5, 7]), np.array([2, 2]))
+    assert cover_sevens(*args, owners=0, renters=2, quota=1).tolist() == [0, 1]
+    with pytest.raises(ValueError, match="seven-person owner"):
+        cover_sevens(*args, owners=1, renters=0, quota=1)
+
+
+@pytest.mark.parametrize(
+    ("ranked", "selected"), [([1, 1], [1]), ([0], [1]), ([-1], [0]), ([0, 2], [0])]
+)
+def test_seven_person_shortlist_rejects_invalid_candidate_ids(ranked, selected):
+    with pytest.raises(ValueError):
+        cover_sevens(
+            np.array(ranked),
+            np.array(selected),
+            np.array([7, 7]),
+            np.array([1, 2]),
+            owners=1,
+            renters=1,
+            quota=1,
+        )
 
 
 def test_order_sensitivity_permutations_cover_the_entire_draw():

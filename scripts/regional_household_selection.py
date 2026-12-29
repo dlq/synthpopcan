@@ -79,6 +79,67 @@ def renter_size_references(
     return out
 
 
+def include_seven_person_support(
+    ranked: np.ndarray,
+    selected: np.ndarray,
+    sizes: np.ndarray,
+    tenure: np.ndarray,
+    *,
+    owners: int,
+    renters: int,
+    quota: int,
+) -> np.ndarray:
+    """Cover both protected seven-person counts before fitting an initial start.
+
+    Pass eligible IDs in score order after screening for support, vetoes,
+    adults and remaining capacity. The five-plus margin alone can miss an
+    entire required stratum. Add its leading candidates without displacing
+    any current choices. The solver still enforces all individual copy limits.
+    """
+    if (
+        sizes.ndim != 1
+        or sizes.shape != tenure.shape
+        or any(
+            a.ndim != 1
+            or a.dtype.kind not in "iu"
+            or (a < 0).any()
+            or (a >= sizes.size).any()
+            for a in (ranked, selected)
+        )
+        or any(
+            isinstance(v, bool) or not isinstance(v, (int, np.integer))
+            for v in (owners, renters, quota)
+        )
+        or min(owners, renters) < 0
+        or quota < 1
+    ):
+        raise ValueError(
+            "Check candidate indices, seven-person counts and shortlist quota."
+        )
+    available = np.zeros(sizes.size, dtype=bool)
+    available[ranked] = True
+    if available.sum() != len(ranked) or not available[selected].all():
+        raise ValueError(
+            "Supply distinct eligible IDs covering every selected household."
+        )
+    keep = np.zeros_like(available)
+    keep[selected] = True
+    for code, goal in ((1, owners), (2, renters)):
+        if not goal:
+            continue
+        group = (sizes == 7) & (tenure == code)
+        if np.count_nonzero(group & keep) < goal:
+            pool = ranked[group[ranked]]
+            if not pool.size:
+                label = "owner" if code == 1 else "renter"
+                raise ValueError(
+                    f"No eligible seven-person {label} household. Check candidate "
+                    "support and remaining copy limits before fitting."
+                )
+            keep[pool[: max(goal, quota)]] = True
+    return np.flatnonzero(keep)
+
+
 def unused_alternatives(
     groups: np.ndarray,
     repeated: np.ndarray,
