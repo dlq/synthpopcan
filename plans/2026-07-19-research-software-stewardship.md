@@ -1,11 +1,11 @@
 # Research-Software Stewardship Maintenance Plan
 
-Status: active maintenance; `1.2.1` release archived on Zenodo\
+Status: active maintenance; `1.3.0` release archived on Zenodo\
 Created: 2026-07-19\
-Last updated: 2026-11-20\
+Last updated: 2026-12-29\
 Target: preserve citation, archives, licensing, support, and publication
 evidence in later releases\
-Next action: retain the verified `1.2.1` DOI, `1.1.0` Software Heritage identifiers,
+Next action: retain the verified `1.3.0` DOI, `1.1.0` Software Heritage identifiers,
 earlier preservation records, and the exact-commit publication process for
 later `1.x` releases\
 Roadmap: [PLANS.md](../PLANS.md) | [Plan index](README.md)
