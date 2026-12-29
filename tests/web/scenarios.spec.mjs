@@ -46,6 +46,33 @@ test("language selector works with the keyboard and updates shared accessibility
   );
 });
 
+test("keyboard language changes update the visible label and preserve focus", async ({
+  page,
+}) => {
+  await openWorkbench(page);
+  const selector = page.locator("#web-locale");
+  const label = page.locator("#web-locale-label");
+  await page.keyboard.press("Tab");
+  await expect(selector).toBeFocused();
+  await expect(selector).toHaveValue("en-CA");
+
+  await page.keyboard.press("f");
+  await expect(selector).toHaveValue("fr-CA");
+  await expect(label).toHaveText("Langue");
+  await expect(label).toBeVisible();
+  await expect(selector).toBeFocused();
+
+  // Refocus to clear the native select's type-ahead buffer between choices.
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await expect(selector).toBeFocused();
+  await page.keyboard.press("e");
+  await expect(selector).toHaveValue("en-CA");
+  await expect(label).toHaveText("Language");
+  await expect(label).toBeVisible();
+  await expect(selector).toBeFocused();
+});
+
 test("a missing French catalogue falls back to a usable English interface", async ({
   page,
 }) => {
