@@ -163,6 +163,15 @@ Run the focused checks with
   Keep the original size on each incoming donor. Apply the returned
   groups by position before the joint adult and bedroom checks. Count
   the remaining unsupported templates separately.
+- In the [Atlantic pilot](../docs/records/atlantic-owner-support-2026-12-29.md),
+  call `household_composition.apportion_template_draws` **before** dropping
+  groups with no drawable exact-size layout. Key weights, supported
+  layouts and all training layouts by `(size, tenure)` strings. Check
+  distinct adult support in the exact-size bank first. Use the same
+  province's owner profiles and raw fields for planning and drawing.
+  If a group receives draws without exact support, pass all of its
+  original layouts and `supported_count=0` to `recover_owner_templates`.
+  Recheck the joint support of the screened households before fitting.
 - `regional_language_fit.py` supports the offline
   [reuse and language study](../docs/records/prairie-reuse-and-language-2026-12-29.md).
   Apply `first_or_protected` to the existing, capacity-checked copy

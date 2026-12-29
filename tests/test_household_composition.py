@@ -477,6 +477,60 @@ def _recover(templates, bank, **overrides):
     )
 
 
+@pytest.mark.parametrize("province", ["10", "12", "24"])
+def test_apportion_draws_checks_large_owner_support_before_zeroing_mass(province):
+    source = _owner_group(6)
+    owner = dict(source[0], PR=province, household_size="5")
+    child = dict(source[2], PR=province)
+    # No exact-size adult. A repeated profile across donor sizes cannot
+    # stand in for two adults. A distinct adult can complete the layout.
+    duplicate = dict(owner, household_size="7")
+    bank = [(owner, 1), (duplicate, 1), (child, 1)]
+    layout = [(3, "3")] * 2 + [(0, "child")] * 4
+    exact = {("1", "1"): [[(3, "3")]], ("6", "1"): [], ("6", "2"): [], ("7", "1"): []}
+    mass = dict(zip(exact, [3, 1, 1, 1], strict=True))
+    templates = {("6", "1"): [layout], ("6", "2"): [layout]}
+
+    def plan():
+        return pilot.apportion_template_draws(
+            mass, exact, templates, bank, count=100, profile_fields=_OWNER_FIELDS
+        )
+
+    assert list(plan().values()) == [100, 0, 0, 0]
+    bank.append((dict(owner, GENDER="2"), 1))
+    counts = plan()
+    assert list(counts.values()) == [75, 25, 0, 0]
+    groups, excluded = _recover([layout], bank, size=6, count=counts["6", "1"])
+    assert not excluded and len(groups) == 25
+    for group in groups.values():
+        assert sorted(map(pilot.member_slot, group)) == sorted(layout)
+        assert all(x["PR"] == province and x["household_size"] == "6" for x in group)
+    mass["6", "1"] = 0
+    assert list(plan().values()) == [100, 0, 0, 0]
+    mass["6", "1"] = 1
+    child["household_size"] = "5"
+    assert list(plan().values()) == [100, 0, 0, 0]
+
+
+def test_apportion_draws_preserves_supported_counts_and_checks_inputs():
+    key = ("6", "1")
+    exact = {key: [[(3, "3")] * 6]}
+
+    def plan(mass, count=8):
+        return pilot.apportion_template_draws(
+            mass, exact, {}, [], count=count, profile_fields=_OWNER_FIELDS
+        )
+
+    assert plan({key: 0.5}) == {key: 8}
+    for bad in ({}, {key: -1}, {key: np.nan}):
+        with pytest.raises(ValueError, match="mass"):
+            plan(bad)
+    with pytest.raises(ValueError, match="whole draw count"):
+        plan({key: 1}, count=-1)
+    with pytest.raises(ValueError, match="No household mass"):
+        plan({key: 0})
+
+
 @pytest.mark.parametrize("province", ["24", "47", "48"])
 def test_owner_recovery_preserves_slots_and_uses_nearest_distinct_adults(province):
     adult, _, child = [dict(row, PR=province) for row in _owner_group(7)[:3]]

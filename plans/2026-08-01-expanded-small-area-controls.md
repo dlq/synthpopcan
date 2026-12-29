@@ -4,8 +4,8 @@ Status: active maintenance; `1.1.0` broad and `1.2.0` conditional controls relea
 Created: 2026-08-01\
 Last updated: 2026-12-29\
 Target: preserve released packs; evaluate evidence-qualified later control families\
-Next action: [validate the housing and large-household pilots on reserved sites](#next-regional-pilot).
-Continue seeking CO-2613 guidance and independent local evidence.\
+Next action: [review immigrant birthplace reconciliation](../docs/records/place-of-birth-source-review-2026-12-29.md#release-recommendation)
+and reserve new sites for independent [regional validation](#next-regional-pilot).\
 Roadmap: [PLANS.md](../PLANS.md) | [Plan index](README.md)
 
 Release sequencing and confidence are defined in the
@@ -130,24 +130,15 @@ levels. It identifies:
 - two lower-confidence fields derivable from rounded percentages; and
 - five fields without a matching Census Profile count distribution.
 
-That inventory is a ceiling, not an implementation list. Fourteen families
-covering 15 modeled fields are now implemented in core or expanded packs. The
-remaining nine count-based families still need reviewed child-category
-crosswalks, universe alignment, suppression handling, fixtures, and calibration
-evidence.
+The original 14 control families covering 15 modeled fields shipped
+with the broad packs. The four conditional families (marital status,
+education, labour-force status and work activity) followed in `1.2.0`.
 
-Those nine families are assigned provisionally rather than left in an
-unbounded queue:
-
-- `1.2.0`: marital status, education, labour-force status, and work activity;
-- `1.3.0`: mother tongue, home language, place of birth, employment income,
-  and total income; and
-- `1.3.0` opt-in only: the percentage-derived mortgage and subsidy candidates,
-  if their approximation gate passes.
-
-Assignment is not acceptance. A family that cannot satisfy its universe,
-crosswalk, suppression, support, and residual evidence remains uncontrolled
-and returns to conditional research.
+The [December review](#december-2026-control-decisions)
+defers all five remaining count-based candidates for `1.3.0`. Percentage-derived
+mortgage and subsidy estimates have a separate approximation gate. Any future
+admission must be opt-in and carry the source and tolerance through every
+artifact.
 
 The first conditional calibration path accepts reviewed marital-status
 vectors and separate private-household age denominators through normalized
@@ -1339,6 +1330,28 @@ Screen the 2016 and 2021 Census Profile—and another public source only when it
 authority, licence, vintage, geography, and maintenance case are documented—for
 the extended tree-field families.
 
+### December 2026 control decisions
+
+All five candidates remain validation-only for `1.3.0`. Keep the
+[release decisions](2026-08-19-post-1-0-release-train.md#control-decisions-on-2026-12-29)
+separate from the earlier sensitivity tests below.
+
+- [Mother tongue](../docs/records/mother-tongue-decision-2026-12-29.md)
+  needs source-specific small-count and denominator guidance. Four Québec
+  tracts fit without language adjustment but repeated many more households.
+- [Home language](../docs/records/home-language-source-review-2026-12-29.md)
+  needs a common question across vintages and independent household checks.
+  Preserve the 2016 other-regular-use fields as a distinct concept.
+- [Immigrant place of birth](../docs/records/place-of-birth-source-review-2026-12-29.md)
+  is the strongest next candidate. Specify when to exclude a negative
+  remainder or incompatible zero before any reconciliation. Test the
+  policy on new tracts, with regional reuse and composition checks.
+- [Employment and total income bands](../docs/records/income-bands-source-review-2026-12-29.md)
+  require a documented adult no-income rule and compatible denominators.
+  Keep losses, missing codes and inapplicable values distinct.
+
+### Earlier source and generation evidence
+
 The [2016 and 2021 mother-tongue source review](../docs/records/mother-tongue-source-review-2026-11-22.md)
 identifies an excluding-institutional versus private-household universe
 mismatch in the tract Profile. It records broad characteristic IDs, overlapping
@@ -1627,11 +1640,13 @@ repair when supplied with `child_language_match`. Monitor local housing
 and education shifts even when the protected counts hold. Keep language
 preferences experimental and assess child matching separately from unanimity.
 
-Check whether a size and tenure group with zero exact-size support
-can use the existing wider owner pool before generation assigns it
-zero households. Repeat the support screen without changing the age,
-education, bedroom or reference requirements. Preserve any remaining
-exclusions, including conflicts unrelated to household size.
+The [Atlantic follow-up](../docs/records/atlantic-owner-support-2026-12-29.md)
+checked wider owner support before allocating draws. Eight of ten
+Newfoundland and Labrador municipalities could then meet every broad
+target in both seeds. The recovered layouts force at least 620 children
+reporting French without English against targets of 105 or 109 people.
+Keep all ten out of joint language fitting. Nova Scotia passed the
+joint checks and the Prince Edward Island files were unchanged.
 
 Reserve further validation sites before tuning. Recover missing
 training-supported large-renter combinations where possible. Check older single-owner

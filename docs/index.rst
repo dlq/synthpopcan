@@ -174,6 +174,11 @@ beginner generation workflows.
    records/prairie-reuse-and-language-2026-12-29
    records/fresh-municipal-exchanges-2026-12-29
    records/matched-duplicate-removal-2026-12-29
+   records/atlantic-owner-support-2026-12-29
+   records/mother-tongue-decision-2026-12-29
+   records/home-language-source-review-2026-12-29
+   records/place-of-birth-source-review-2026-12-29
+   records/income-bands-source-review-2026-12-29
    records/archive-transition-review-2026-11-14
    records/typing-ratchet-2026-11-14
    web-localization-contract

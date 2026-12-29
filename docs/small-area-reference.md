@@ -12,6 +12,15 @@ generation step. Start with {doc}`tree-generate` when we still need candidate
 households and people, and start with {doc}`controls` or {doc}`statcan` when we
 still need to prepare public control totals.
 
+**Which fields can I calibrate?** The built-in packs cover broad and
+conditional controls. The reviews of
+[mother tongue](records/mother-tongue-decision-2026-12-29.md),
+[home language](records/home-language-source-review-2026-12-29.md),
+[immigrant place of birth](records/place-of-birth-source-review-2026-12-29.md)
+and [employment and total income bands](records/income-bands-source-review-2026-12-29.md)
+describe research comparisons. Generating or mapping a field does not
+mean that its distribution was fitted to a local Census target.
+
 Statistics Canada divides Canada into a nested hierarchy of geographic units.
 The ones relevant to this workflow are:
 

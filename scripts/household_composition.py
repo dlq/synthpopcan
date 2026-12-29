@@ -1,7 +1,7 @@
-"""Offline Québec 2021 pilot helpers. These functions never write data."""
+"""Offline 2021 household composition studies. These functions never write data."""
 
 from collections import Counter
-from collections.abc import Callable, Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 
 import numpy as np
 
@@ -235,6 +235,70 @@ def _draw_owner_template(
     return group
 
 
+def _supported_owner_templates(
+    missing: Iterable[Sequence[_Slot]],
+    size: int,
+    pools: _OwnerPool,
+) -> tuple[list[Sequence[_Slot]], int]:
+    """Use the same distinct-adult and exact-size child checks at both stages."""
+    capacity = {slot: len({key for _, key, _ in pool}) for slot, pool in pools.items()}
+    recovered: list[Sequence[_Slot]] = []
+    excluded = 0
+    for template in missing:
+        if len(template) != size or not any(band for band, _ in template):
+            raise ValueError("Check template size and presence of a member aged 15+.")
+        if all(
+            capacity.get(slot, 0) >= (n if slot[0] else 1)
+            for slot, n in Counter(template).items()
+        ):
+            recovered.append(template)
+        else:
+            excluded += 1
+    return recovered, excluded
+
+
+def apportion_template_draws(
+    mass: Mapping[tuple[str, str], float],
+    exact: Mapping[tuple[str, str], Sequence[Sequence[_Slot]]],
+    templates: Mapping[tuple[str, str], Sequence[Sequence[_Slot]]],
+    owners: Sequence[_Outcome],
+    *,
+    count: int,
+    profile_fields: Sequence[str],
+) -> dict[tuple[str, str], int]:
+    """Check owner recovery before discarding a size and tenure's CART mass.
+
+    Key each input by (size, tenure). Supply exact layouts already checked
+    for distinct adult support and all original training layouts. Retain the
+    mass once if any layout is drawable. For a positive count without exact
+    support, use recover_owner_templates with supported_count=0 for all draws.
+    """
+    if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+        raise ValueError("Supply a nonnegative whole draw count.")
+    weights = np.array(list(mass.values()), dtype=float)
+    if (
+        mass.keys() != exact.keys()
+        or not np.isfinite(weights).all()
+        or (weights < 0).any()
+    ):
+        raise ValueError("Align finite nonnegative household mass and exact support.")
+    _check_owner_fields(profile_fields)
+    for i, key in enumerate(mass):
+        if exact[key] or not weights[i]:
+            continue
+        size, tenure = key
+        if tenure == "1" and size in {"5", "6", "7"} and templates.get(key):
+            pool = _owner_pool(owners, int(size), profile_fields)
+            possible, _ = _supported_owner_templates(templates[key], int(size), pool)
+            if possible:
+                continue
+        weights[i] = 0
+    if not weights.any():
+        raise ValueError("No household mass has supported composition templates.")
+    draws = apportion_counts(weights / weights.sum() * count)
+    return dict(zip(mass, map(int, draws), strict=True))
+
+
 def recover_owner_templates(
     missing: Iterable[Sequence[_Slot]],
     outcomes: Iterable[_Outcome],
@@ -257,19 +321,7 @@ def recover_owner_templates(
         raise ValueError("Supply size 5–7 and nonnegative draw and template counts.")
     _check_owner_fields(profile_fields)
     pools = _owner_pool(outcomes, size, profile_fields)
-    capacity = {slot: len({key for _, key, _ in pool}) for slot, pool in pools.items()}
-    recovered: list[Sequence[_Slot]] = []
-    excluded = 0
-    for template in missing:
-        if len(template) != size or not any(band for band, _ in template):
-            raise ValueError("Check template size and presence of a member aged 15+.")
-        if all(
-            capacity.get(slot, 0) >= (n if slot[0] else 1)
-            for slot, n in Counter(template).items()
-        ):
-            recovered.append(template)
-        else:
-            excluded += 1
+    recovered, excluded = _supported_owner_templates(missing, size, pools)
     if not recovered:
         return {}, excluded
     share = len(recovered) / (supported_count + len(recovered))

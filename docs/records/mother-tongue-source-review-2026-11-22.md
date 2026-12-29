@@ -1,5 +1,9 @@
 # Mother-tongue source review — 2016 and 2021
 
+The [December decision](mother-tongue-decision-2026-12-29.md) adds
+the Québec tract table, corrects the maximum CSD discrepancy and
+documents the 1.3.0 deferral.
+
 **Decision: do not build an exact private-household tract pack from the Census
 Profile.** Both vintage-specific Profile vectors cover the population excluding
 institutional residents, which can include people in non-institutional
@@ -201,7 +205,7 @@ Retain the conflicting label in the source evidence.
   would systematically lose people with several non-official languages.
 - Row 549 is a subtotal of multiple responses. Never add it to its leaves.
   The difference between row 224 and all eight leaves ranges from −15 to
-  +50, versus −25 to +20 for the seven 2016 leaves. In 2417055 the 2021
+  +75, versus −25 to +20 for the seven 2016 leaves. In 2417055 the 2021
   multiple-response subtotal is 25 with five zero leaves. Preserve those
   published values. Do not assume ordinary base-five rounding explains
   every discrepancy or infer structural zeros.
