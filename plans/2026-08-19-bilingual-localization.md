@@ -2,7 +2,7 @@
 
 Status: active maintenance; `1.3.0` core-web scope is forecast\
 Created: 2026-08-19\
-Last updated: 2026-11-22\
+Last updated: 2026-12-29\
 Target: web-client infrastructure in `1.2.0`, core web localization in
 `1.3.0`, and complete supported web-client coverage in `1.4.0`\
 Next action: arrange human French review of the draft core web messages and
@@ -202,6 +202,55 @@ Acceptance gate:
   surface and its maintenance expectations.
 
 ## Translation Quality And Governance
+
+### Canadian French review worksheet (`I18N13-07`)
+
+After `npm ci`, generate a fresh worksheet from the repository root. The
+catalogue, literal and coverage checks must pass before export.
+
+```sh
+uv run --locked python scripts/check_web_localization.py --review-csv runs/1.3-fr-review/web-fr-CA.csv
+```
+
+Use a new filename for each export to preserve work in progress. Open the
+UTF-8 CSV with text wrapping enabled. Each row pairs a draft ID and catalogue
+revision with both languages. A blank French cell needs a translation.
+
+1. Compare each message in context using the
+   [terminology list](../docs/records/core-web-localization-baseline-2026-11-21.md#terminology-for-human-review)
+   and the web client. Source references are hints relative to
+   `src/synthpopcan/web/`. Check dynamic prefixes against the triggering
+   condition. Investigate missing references before claiming coverage.
+   In `small-area-preview-1`, `web.smallarea.dynamic013` duplicates the wording
+   of `web.smallarea.extra002`, which the model chooser uses.
+1. Check accessible labels, help, error recovery, privacy, limitations and
+   source attribution. Preserve named placeholders and opaque values.
+   Review each plural form, including French `many`, before approving a row.
+1. Record `approve`, `revise` or `defer` in `decision`, add proposed wording
+   in `suggested_fr-CA` and explain concerns in `notes`. Supply the human
+   `reviewer` and `reviewed_on` date (`YYYY-MM-DD`). Recheck revised wording.
+
+The CSV does not update translations, review metadata or coverage. Verify
+the revision and exact wording before recording an approval in the catalogue.
+Keep the distribution and coverage checks in `I18N13-08` separate.
+
+### Distribution rehearsal on 2026-12-29
+
+The first worksheet exported all 317 draft messages at revision
+`small-area-preview-1`. There were 309 IDs with literal references, seven
+with dynamic references and the one unbound duplicate identified above.
+No message has been approved through this export.
+
+For the pre-review check, build the wheel from the source distribution
+and install it into a clean Python 3.13 environment. The 25 HTML, CSS,
+JavaScript module and JSON assets matched the source checkout byte for
+byte in both archives. The installed-wheel smoke check and all 34 browser
+scenarios passed, including keyboard operation, missing catalogues, locale
+changes and run-data parity. These local builds used the existing version
+number. Repeat acceptance on the reviewed revision, including long French
+labels at narrow widths and an explicit list of uncovered surfaces.
+
+### Review policy
 
 - Prefer official Statistics Canada bilingual terminology where available.
 - Mark project-authored translations and retain their reviewer, review date,

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import csv
 import datetime
 import json
 import re
@@ -145,9 +146,92 @@ def guard_literals(entries: list[dict], approved: dict[str, int]) -> None:
         )
 
 
+def _message_references(draft_ids: list[str]) -> dict[str, list[str]]:
+    """Give reviewers source hints, without inferring coverage from literal IDs."""
+    references: dict[str, list[str]] = collections.defaultdict(list)
+    for path in [WEB / "index.html", *sorted(WEB.glob("*.mjs"))]:
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            for msgid in re.findall(r"\bweb(?:\.[a-z][a-z0-9]*)+", line):
+                hint = f"{path.name}:{number}"
+                if msgid + ".${" in line:
+                    for candidate in draft_ids:
+                        if candidate.startswith(msgid + "."):
+                            references[candidate].append(hint + " (dynamic prefix)")
+                    continue
+                if f'data-i18n-aria-label="{msgid}"' in line:
+                    hint += " (accessible label)"
+                if f'data-i18n-help="{msgid}"' in line:
+                    hint += " (help)"
+                references[msgid].append(hint)
+    return references
+
+
+def _review_text(entry: dict) -> str:
+    """Keep each locale's own plural categories together for one decision."""
+    if entry.get("kind") == "plural":
+        return "\n".join(f"{name}: {text}" for name, text in entry["forms"].items())
+    return entry.get("value", "")
+
+
+def _spreadsheet_text(value: str) -> str:
+    """Prevent formula evaluation when reviewers open the CSV in a spreadsheet."""
+    return "'" + value if value.lstrip().startswith(("=", "+", "-", "@")) else value
+
+
+def write_review_csv(path: Path, catalogues: dict, draft_ids: list[str]) -> None:
+    """Export validated drafts without overwriting an existing reviewer's work."""
+    english, french = catalogues["en-CA"], catalogues["fr-CA"]
+    references = _message_references(draft_ids)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.DictWriter(
+            stream,
+            fieldnames=[
+                "message_id",
+                "en-CA",
+                "fr-CA",
+                "decision",
+                "suggested_fr-CA",
+                "notes",
+                "reviewer",
+                "reviewed_on",
+                "parameters",
+                "count_parameter",
+                "source_references",
+                "revision",
+            ],
+        )
+        writer.writeheader()
+        for msgid in draft_ids:
+            source = english["messages"][msgid]
+            writer.writerow(
+                {
+                    "message_id": msgid,
+                    "en-CA": _spreadsheet_text(_review_text(source)),
+                    "fr-CA": _spreadsheet_text(
+                        _review_text(french["messages"].get(msgid, {}))
+                    ),
+                    "parameters": ", ".join(
+                        f"{{{name}}} ({kind})"
+                        for name, kind in source["parameters"].items()
+                    ),
+                    "count_parameter": source.get("count_parameter", ""),
+                    "source_references": ", ".join(references.get(msgid, []))
+                    or "No literal reference",
+                    "revision": _spreadsheet_text(english["revision"]),
+                }
+            )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write-report", action="store_true")
+    parser.add_argument(
+        "--review-csv",
+        type=Path,
+        metavar="PATH",
+        help="Export a new bilingual CSV for human review after the checks pass.",
+    )
     args = parser.parse_args()
 
     def load(path: Path) -> dict:
@@ -188,6 +272,16 @@ def main() -> None:
             "Web localization coverage report is stale; rerun with --write-report."
         )
     print("Web localization catalogue and scoped literal guard passed.")
+    if args.review_csv:
+        try:
+            write_review_csv(args.review_csv, catalogues, report["draft_ids"])
+        except FileExistsError:
+            parser.error(
+                f"{args.review_csv} already exists. Choose a new worksheet path."
+            )
+        except OSError as exc:
+            parser.error(f"Cannot write review worksheet: {exc}")
+        print(f"Wrote {len(report['draft_ids'])} draft IDs to {args.review_csv}.")
 
 
 if __name__ == "__main__":

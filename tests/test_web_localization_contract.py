@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import csv
 import importlib.util
 import json
 import sys
@@ -71,6 +72,68 @@ def test_preview_is_valid_but_cannot_claim_unreviewed_coverage(catalogues):
     check.validate_catalogues(catalogues, [])
     with pytest.raises(ValueError, match="unreviewed covered"):
         check.validate_catalogues(catalogues, ["web.language.label"])
+
+
+def test_review_csv_exports_every_draft_without_claiming_coverage(
+    catalogues, tmp_path, monkeypatch
+):
+    worksheet = tmp_path / "review" / "drafts.csv"
+    monkeypatch.setattr(sys, "argv", ["check", "--review-csv", str(worksheet)])
+    # The literal guard is tested separately. This CLI check needs no Node install.
+    monkeypatch.setattr(check, "inventory_file", lambda *_: {"entries": []})
+    monkeypatch.setattr(check, "guard_literals", lambda *_: None)
+    report = check.REPORT.read_bytes()
+    check.main()
+    assert check.REPORT.read_bytes() == report
+    with worksheet.open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert [row["message_id"] for row in rows] == json.loads(report)["draft_ids"]
+    assert {row["revision"] for row in rows} == {catalogues["en-CA"]["revision"]}
+    fields = ("decision", "suggested_fr-CA", "notes", "reviewer", "reviewed_on")
+    assert all(row[field] == "" for row in rows for field in fields)
+    worksheet.write_text("Review in progress")
+    with pytest.raises(SystemExit, match="2"):
+        check.main()
+    assert worksheet.read_text() == "Review in progress"
+
+
+def test_review_csv_gives_context_and_keeps_locale_specific_forms(catalogues, tmp_path):
+    worksheet = tmp_path / "review.csv"
+    check.write_review_csv(
+        worksheet,
+        catalogues,
+        [
+            "web.shell.workbench",
+            "web.smallarea.ui041",
+            "web.smallarea.error.family",
+            "web.smallarea.warning",
+        ],
+    )
+    with worksheet.open(encoding="utf-8-sig", newline="") as stream:
+        label, help_text, error, warning = csv.DictReader(stream)
+    assert "accessible label" in label["source_references"]
+    assert "help" in help_text["source_references"]
+    assert "dynamic prefix" in error["source_references"]
+    assert warning["parameters"] == "{count} (number)"
+    assert warning["count_parameter"] == "count"
+    for locale in ("en-CA", "fr-CA"):
+        forms = catalogues[locale]["messages"]["web.smallarea.warning"]["forms"]
+        assert warning[locale].splitlines() == [
+            f"{key}: {value}" for key, value in forms.items()
+        ]
+
+
+def test_review_csv_handles_untranslated_and_formula_like_text(catalogues, tmp_path):
+    msgid = "web.language.label"
+    catalogues["en-CA"]["messages"][msgid]["value"] = "  =1+1"
+    del catalogues["fr-CA"]["messages"][msgid]
+    check.validate_catalogues(catalogues, [])
+    worksheet = tmp_path / "review.csv"
+    check.write_review_csv(worksheet, catalogues, [msgid])
+    with worksheet.open(encoding="utf-8-sig", newline="") as stream:
+        [row] = csv.DictReader(stream)
+    assert row["en-CA"] == "'  =1+1"
+    assert row["fr-CA"] == ""
 
 
 def test_shared_shell_bindings_have_matching_catalogue_entries(catalogues):
